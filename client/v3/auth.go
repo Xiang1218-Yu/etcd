@@ -43,15 +43,33 @@ type (
 	AuthRoleDeleteResponse           pb.AuthRoleDeleteResponse
 	AuthUserListResponse             pb.AuthUserListResponse
 	AuthRoleListResponse             pb.AuthRoleListResponse
+	AuthCheckPermissionsResponse     pb.AuthCheckPermissionsResponse
 
-	PermissionType authpb.Permission_Type
-	Permission     authpb.Permission
+	PermissionType    authpb.Permission_Type
+	Permission        authpb.Permission
+	PermissionCheck   pb.PermissionCheck
+	MatchedPermission pb.MatchedPermission
+
+	PermissionCheckResult pb.PermissionCheckResult
+	PermCoverage          = pb.PermissionCheckResult_Coverage
 )
 
 const (
 	PermRead      = authpb.Permission_READ
 	PermWrite     = authpb.Permission_WRITE
 	PermReadWrite = authpb.Permission_READWRITE
+)
+
+const (
+	// PermCoverageNone means no granted permission covers any part of a
+	// simulated request.
+	PermCoverageNone = pb.PermissionCheckResult_NONE
+	// PermCoveragePartial means granted permissions cover some, but not all,
+	// of a simulated key range request; such a request would be denied.
+	PermCoveragePartial = pb.PermissionCheckResult_PARTIAL
+	// PermCoverageFull means the whole simulated request is covered by
+	// granted permissions.
+	PermCoverageFull = pb.PermissionCheckResult_FULL
 )
 
 type UserAddOptions authpb.UserAddOptions
@@ -110,6 +128,12 @@ type Auth interface {
 
 	// RoleDelete deletes a role.
 	RoleDelete(ctx context.Context, role string) (*AuthRoleDeleteResponse, error)
+
+	// CheckPermissions simulates a batch of read/write permission checks for the
+	// given user. It is a dry-run: the server never executes any KV, lease or
+	// watch operation and never modifies state. The tenantPrefix is prepended
+	// to every checked key/range, emulating tenant (namespace) isolation.
+	CheckPermissions(ctx context.Context, name string, tenantPrefix string, checks []*PermissionCheck) (*AuthCheckPermissionsResponse, error)
 }
 
 type authClient struct {
@@ -226,6 +250,19 @@ func (auth *authClient) RoleRevokePermission(ctx context.Context, role string, k
 func (auth *authClient) RoleDelete(ctx context.Context, role string) (*AuthRoleDeleteResponse, error) {
 	resp, err := auth.remote.RoleDelete(ctx, &pb.AuthRoleDeleteRequest{Role: role}, auth.callOpts...)
 	return (*AuthRoleDeleteResponse)(resp), ContextError(ctx, err)
+}
+
+func (auth *authClient) CheckPermissions(ctx context.Context, name string, tenantPrefix string, checks []*PermissionCheck) (*AuthCheckPermissionsResponse, error) {
+	pbChecks := make([]*pb.PermissionCheck, len(checks))
+	for i, c := range checks {
+		pbChecks[i] = (*pb.PermissionCheck)(c)
+	}
+	resp, err := auth.remote.CheckPermissions(ctx, &pb.AuthCheckPermissionsRequest{
+		Name:         name,
+		TenantPrefix: []byte(tenantPrefix),
+		Checks:       pbChecks,
+	}, auth.callOpts...)
+	return (*AuthCheckPermissionsResponse)(resp), ContextError(ctx, err)
 }
 
 func StrToPermissionType(s string) (PermissionType, error) {

@@ -66,6 +66,7 @@ var (
 	ErrMissingKey           = errors.New("auth: missing key data")
 	ErrKeyMismatch          = errors.New("auth: public and private keys don't match")
 	ErrVerifyOnly           = errors.New("auth: token signing attempted with verify-only key")
+	ErrEmptyKey             = errors.New("etcdserver: key is not provided")
 )
 
 const (
@@ -154,6 +155,11 @@ type AuthStore interface {
 
 	// IsAdminPermitted checks admin permission of the user
 	IsAdminPermitted(authInfo *AuthInfo) error
+
+	// CheckPermissions simulates a batch of read/write permission checks for
+	// the given user. It is a read-only dry-run: it never executes any KV,
+	// lease or watch operation and never modifies state.
+	CheckPermissions(r *pb.AuthCheckPermissionsRequest) (*pb.AuthCheckPermissionsResponse, error)
 
 	// GenTokenPrefix produces a random string in a case of simple token
 	// in a case of JWT, it produces an empty string

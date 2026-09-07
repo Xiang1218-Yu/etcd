@@ -260,6 +260,10 @@ func (rac *retryAuthClient) RoleList(ctx context.Context, in *pb.AuthRoleListReq
 	return rac.ac.RoleList(ctx, in, append(opts, withRepeatablePolicy())...)
 }
 
+func (rac *retryAuthClient) CheckPermissions(ctx context.Context, in *pb.AuthCheckPermissionsRequest, opts ...grpc.CallOption) (resp *pb.AuthCheckPermissionsResponse, err error) {
+	return rac.ac.CheckPermissions(ctx, in, append(opts, withRepeatablePolicy())...)
+}
+
 func (rac *retryAuthClient) AuthEnable(ctx context.Context, in *pb.AuthEnableRequest, opts ...grpc.CallOption) (resp *pb.AuthEnableResponse, err error) {
 	return rac.ac.AuthEnable(ctx, in, opts...)
 }

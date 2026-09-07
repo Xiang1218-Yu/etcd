@@ -1410,6 +1410,7 @@ const (
 	Auth_RoleDelete_FullMethodName           = "/etcdserverpb.Auth/RoleDelete"
 	Auth_RoleGrantPermission_FullMethodName  = "/etcdserverpb.Auth/RoleGrantPermission"
 	Auth_RoleRevokePermission_FullMethodName = "/etcdserverpb.Auth/RoleRevokePermission"
+	Auth_CheckPermissions_FullMethodName     = "/etcdserverpb.Auth/CheckPermissions"
 )
 
 // AuthClient is the client API for Auth service.
@@ -1450,6 +1451,14 @@ type AuthClient interface {
 	RoleGrantPermission(ctx context.Context, in *AuthRoleGrantPermissionRequest, opts ...grpc.CallOption) (*AuthRoleGrantPermissionResponse, error)
 	// RoleRevokePermission revokes a key or range permission of a specified role.
 	RoleRevokePermission(ctx context.Context, in *AuthRoleRevokePermissionRequest, opts ...grpc.CallOption) (*AuthRoleRevokePermissionResponse, error)
+	// CheckPermissions simulates a batch of read/write permission checks for the
+	// given user. It is a dry-run inspection API: it never executes any KV, lease
+	// or watch operation and never modifies state. For every check it reports
+	// whether the request would be allowed, the permission rules that match the
+	// requested key/range, how much of the request is covered and the denial
+	// reason. The result follows the same authentication, authorization, tenant
+	// (namespace prefix) isolation and error semantics as real requests.
+	CheckPermissions(ctx context.Context, in *AuthCheckPermissionsRequest, opts ...grpc.CallOption) (*AuthCheckPermissionsResponse, error)
 }
 
 type authClient struct {
@@ -1630,6 +1639,16 @@ func (c *authClient) RoleRevokePermission(ctx context.Context, in *AuthRoleRevok
 	return out, nil
 }
 
+func (c *authClient) CheckPermissions(ctx context.Context, in *AuthCheckPermissionsRequest, opts ...grpc.CallOption) (*AuthCheckPermissionsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AuthCheckPermissionsResponse)
+	err := c.cc.Invoke(ctx, Auth_CheckPermissions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AuthServer is the server API for Auth service.
 // All implementations must embed UnimplementedAuthServer
 // for forward compatibility.
@@ -1668,6 +1687,14 @@ type AuthServer interface {
 	RoleGrantPermission(context.Context, *AuthRoleGrantPermissionRequest) (*AuthRoleGrantPermissionResponse, error)
 	// RoleRevokePermission revokes a key or range permission of a specified role.
 	RoleRevokePermission(context.Context, *AuthRoleRevokePermissionRequest) (*AuthRoleRevokePermissionResponse, error)
+	// CheckPermissions simulates a batch of read/write permission checks for the
+	// given user. It is a dry-run inspection API: it never executes any KV, lease
+	// or watch operation and never modifies state. For every check it reports
+	// whether the request would be allowed, the permission rules that match the
+	// requested key/range, how much of the request is covered and the denial
+	// reason. The result follows the same authentication, authorization, tenant
+	// (namespace prefix) isolation and error semantics as real requests.
+	CheckPermissions(context.Context, *AuthCheckPermissionsRequest) (*AuthCheckPermissionsResponse, error)
 	mustEmbedUnimplementedAuthServer()
 }
 
@@ -1728,6 +1755,9 @@ func (UnimplementedAuthServer) RoleGrantPermission(context.Context, *AuthRoleGra
 }
 func (UnimplementedAuthServer) RoleRevokePermission(context.Context, *AuthRoleRevokePermissionRequest) (*AuthRoleRevokePermissionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RoleRevokePermission not implemented")
+}
+func (UnimplementedAuthServer) CheckPermissions(context.Context, *AuthCheckPermissionsRequest) (*AuthCheckPermissionsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CheckPermissions not implemented")
 }
 func (UnimplementedAuthServer) mustEmbedUnimplementedAuthServer() {}
 func (UnimplementedAuthServer) testEmbeddedByValue()              {}
@@ -2056,6 +2086,24 @@ func _Auth_RoleRevokePermission_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Auth_CheckPermissions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AuthCheckPermissionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).CheckPermissions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_CheckPermissions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).CheckPermissions(ctx, req.(*AuthCheckPermissionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Auth_ServiceDesc is the grpc.ServiceDesc for Auth service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2130,6 +2178,10 @@ var Auth_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RoleRevokePermission",
 			Handler:    _Auth_RoleRevokePermission_Handler,
+		},
+		{
+			MethodName: "CheckPermissions",
+			Handler:    _Auth_CheckPermissions_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

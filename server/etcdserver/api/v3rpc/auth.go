@@ -168,6 +168,14 @@ func (as *AuthServer) UserChangePassword(ctx context.Context, r *pb.AuthUserChan
 	return resp, nil
 }
 
+func (as *AuthServer) CheckPermissions(ctx context.Context, r *pb.AuthCheckPermissionsRequest) (*pb.AuthCheckPermissionsResponse, error) {
+	resp, err := as.authenticator.CheckPermissions(ctx, r)
+	if err != nil {
+		return nil, togRPCError(err)
+	}
+	return resp, nil
+}
+
 type AuthGetter interface {
 	AuthInfoFromCtx(ctx context.Context) (*auth.AuthInfo, error)
 	AuthStore() auth.AuthStore

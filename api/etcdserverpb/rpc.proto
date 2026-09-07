@@ -412,6 +412,20 @@ service Auth {
         body: "*"
     };
   }
+
+  // CheckPermissions simulates a batch of read/write permission checks for the
+  // given user. It is a dry-run inspection API: it never executes any KV, lease
+  // or watch operation and never modifies state. For every check it reports
+  // whether the request would be allowed, the permission rules that match the
+  // requested key/range, how much of the request is covered and the denial
+  // reason. The result follows the same authentication, authorization, tenant
+  // (namespace prefix) isolation and error semantics as real requests.
+  rpc CheckPermissions(AuthCheckPermissionsRequest) returns (AuthCheckPermissionsResponse) {
+      option (google.api.http) = {
+        post: "/v3/auth/check-permissions"
+        body: "*"
+    };
+  }
 }
 
 message ResponseHeader {
@@ -1437,6 +1451,93 @@ message AuthRoleRevokePermissionResponse {
   option (versionpb.etcd_version_msg) = "3.0";
 
   ResponseHeader header = 1;
+}
+
+// PermissionCheck is a single simulated read/write request evaluated by
+// Auth.CheckPermissions.
+message PermissionCheck {
+  option (versionpb.etcd_version_msg) = "3.7";
+
+  // key is the key targeted by the simulated request.
+  bytes key = 1;
+  // range_end is the optional upper bound of the targeted key range.
+  // A zero length means a single key point; a single 0 byte means an
+  // open-ended range, following the Range/Watch key range semantics.
+  bytes range_end = 2;
+  // perm_type is the permission required by the simulated request:
+  // READ for reads, WRITE for writes (put/delete) or READWRITE for requests
+  // that need both.
+  authpb.Permission.Type perm_type = 3;
+}
+
+// AuthCheckPermissionsRequest evaluates the effective permissions of a user
+// against a batch of simulated requests. It is a dry-run inspection call: it
+// never executes a KV, lease or watch operation and never changes state.
+message AuthCheckPermissionsRequest {
+  option (versionpb.etcd_version_msg) = "3.7";
+
+  // name is the user whose effective permissions are simulated.
+  string name = 1;
+  // tenant_prefix is prepended to every checked key/range end, emulating the
+  // tenant (namespace) prefix isolation applied by real multi-tenant setups
+  // without touching real data.
+  bytes tenant_prefix = 2;
+  // checks is the batch of read/write requests to evaluate.
+  repeated PermissionCheck checks = 3;
+}
+
+// MatchedPermission pairs a permission rule with the role that grants it.
+message MatchedPermission {
+  option (versionpb.etcd_version_msg) = "3.7";
+
+  // role is the name of the role granting the matched rule.
+  string role = 1;
+  // perm is the matched permission rule.
+  authpb.Permission perm = 2;
+}
+
+// PermissionCheckResult is the simulated decision for one PermissionCheck.
+message PermissionCheckResult {
+  option (versionpb.etcd_version_msg) = "3.7";
+
+  enum Coverage {
+    option (versionpb.etcd_version_enum) = "3.7";
+
+    // NONE means no granted permission covers any part of the request.
+    NONE = 0;
+    // PARTIAL means the request targets a key range and granted permissions
+    // cover some, but not all, of it. Real range requests require the whole
+    // range to be covered, so a PARTIAL result is always denied.
+    PARTIAL = 1;
+    // FULL means the whole request (a key point or an entire key range) is
+    // covered by granted permissions.
+    FULL = 2;
+  }
+
+  // allowed reports whether the simulated request would be allowed.
+  bool allowed = 1;
+  // perm_type echoes the requested permission type.
+  authpb.Permission.Type perm_type = 2;
+  // key is the effective key that was evaluated, with the tenant prefix applied.
+  bytes key = 3;
+  // range_end is the effective range end that was evaluated, with the tenant
+  // prefix applied; empty for single key points.
+  bytes range_end = 4;
+  // coverage reports how much of the request is covered by granted permissions.
+  Coverage coverage = 5;
+  // matched lists the permission rules granted to the user that intersect the
+  // requested key/range.
+  repeated MatchedPermission matched = 6;
+  // reason is the denial reason; it is empty when the request would be allowed.
+  string reason = 7;
+}
+
+message AuthCheckPermissionsResponse {
+  option (versionpb.etcd_version_msg) = "3.7";
+
+  ResponseHeader header = 1;
+  // results contains one entry per requested check, in the same order.
+  repeated PermissionCheckResult results = 2;
 }
 
 // RangeStreamResponse is the response for the RangeStream RPC.

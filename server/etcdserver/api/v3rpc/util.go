@@ -89,6 +89,7 @@ var toGRPCErrorMap = map[error]error{
 	auth.ErrInvalidAuthToken:     rpctypes.ErrGRPCInvalidAuthToken,
 	auth.ErrInvalidAuthMgmt:      rpctypes.ErrGRPCInvalidAuthMgmt,
 	auth.ErrAuthOldRevision:      rpctypes.ErrGRPCAuthOldRevision,
+	auth.ErrEmptyKey:             rpctypes.ErrGRPCEmptyKey,
 
 	// In sync with status.FromContextError
 	context.Canceled:         rpctypes.ErrGRPCCanceled,
@@ -146,6 +147,11 @@ func isRPCSupportedForLearner(req any) bool {
 		return true
 	case *pb.RangeRequest:
 		return r.Serializable
+	case *pb.AuthCheckPermissionsRequest:
+		// the permission simulation is a local, read-only dry-run that never
+		// goes through raft, so it is safe to serve it from a learner.
+		_ = r
+		return true
 	default:
 		return false
 	}

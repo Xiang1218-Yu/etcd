@@ -101,6 +101,7 @@ type Authenticator interface {
 	RoleDelete(ctx context.Context, r *pb.AuthRoleDeleteRequest) (*pb.AuthRoleDeleteResponse, error)
 	UserList(ctx context.Context, r *pb.AuthUserListRequest) (*pb.AuthUserListResponse, error)
 	RoleList(ctx context.Context, r *pb.AuthRoleListRequest) (*pb.AuthRoleListResponse, error)
+	CheckPermissions(ctx context.Context, r *pb.AuthCheckPermissionsRequest) (*pb.AuthCheckPermissionsResponse, error)
 }
 
 func (s *EtcdServer) Range(ctx context.Context, r *pb.RangeRequest) (*pb.RangeResponse, error) {
@@ -885,6 +886,48 @@ func (s *EtcdServer) Authenticate(ctx context.Context, r *pb.AuthenticateRequest
 	}
 
 	return resp.(*pb.AuthenticateResponse), nil
+}
+
+// CheckPermissions simulates a batch of read/write permission checks for the
+// given user. It is a local, read-only dry-run: it does not go through raft
+// and it never executes any KV, lease or watch operation or changes state.
+func (s *EtcdServer) CheckPermissions(ctx context.Context, r *pb.AuthCheckPermissionsRequest) (*pb.AuthCheckPermissionsResponse, error) {
+	authInfo, err := s.AuthInfoFromCtx(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if s.AuthStore().IsAuthEnabled() {
+		if authInfo == nil || authInfo.Username == "" {
+			return nil, auth.ErrUserEmpty
+		}
+
+		// Authorization follows the UserGet/RoleGet semantics: administrators
+		// (users with the root role) may simulate any user, while a regular
+		// user may only simulate its own permissions.
+		if adminErr := s.AuthStore().IsAdminPermitted(authInfo); adminErr != nil && (r == nil || r.Name != authInfo.Username) {
+			return nil, adminErr
+		}
+	}
+
+	resp, err := s.AuthStore().CheckPermissions(r)
+	if err != nil {
+		return nil, err
+	}
+
+	// Reject results computed against an auth revision that changed while the
+	// request was in flight, mirroring the staleness check in doSerialize().
+	if authInfo != nil && authInfo.Revision != 0 && authInfo.Revision != s.AuthStore().Revision() {
+		return nil, auth.ErrAuthOldRevision
+	}
+
+	resp.Header = &pb.ResponseHeader{
+		ClusterId: uint64(s.Cluster().ID()),
+		MemberId:  uint64(s.MemberID()),
+		Revision:  s.KV().Rev(),
+		RaftTerm:  s.Term(),
+	}
+	return resp, nil
 }
 
 func (s *EtcdServer) UserAdd(ctx context.Context, r *pb.AuthUserAddRequest) (*pb.AuthUserAddResponse, error) {
