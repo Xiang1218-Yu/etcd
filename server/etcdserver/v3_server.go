@@ -39,6 +39,7 @@ import (
 	"go.etcd.io/etcd/server/v3/features"
 	"go.etcd.io/etcd/server/v3/lease"
 	"go.etcd.io/etcd/server/v3/lease/leasehttp"
+	serverstorage "go.etcd.io/etcd/server/v3/storage"
 	"go.etcd.io/etcd/server/v3/storage/mvcc"
 )
 
@@ -377,6 +378,109 @@ func (s *EtcdServer) Txn(ctx context.Context, r *pb.TxnRequest) (*pb.TxnResponse
 		return nil, err
 	}
 	return resp.(*pb.TxnResponse), nil
+}
+
+// TxnExplain dry-runs a transaction: it evaluates the same TxnRequest at the
+// latest linearizable read point without proposing anything to raft and
+// without applying writes, and reports the comparison evaluation, read and
+// write sets, projected per-operation responses, watch events and the
+// permission/quota check results a real execution would perform. Nothing is
+// written, no lease is attached or detached, no alarm is raised and no watch
+// event is produced.
+func (s *EtcdServer) TxnExplain(ctx context.Context, r *pb.TxnRequest) (*pb.TxnExplainResponse, error) {
+	var span trace.Span
+	ctx, span = traceutil.Tracer.Start(ctx, "txn_explain", trace.WithAttributes(
+		attribute.String("compare_first_key", firstCompareKey(r.GetCompare())),
+		attribute.String("success_first_key", firstOpKey(r.GetSuccess())),
+		attribute.String("success_first_type", firstOpType(r.GetSuccess())),
+		attribute.Int("compare_len", len(r.GetCompare())),
+		attribute.Int("success_len", len(r.GetSuccess())),
+		attribute.Int("failure_len", len(r.GetFailure())),
+	))
+	defer span.End()
+
+	ctx, trace := traceutil.EnsureTrace(ctx, s.Logger(), "transaction explain")
+
+	// Pin the same read point a real linearizable transaction would use:
+	// wait until the local applied index has caught up with the committed
+	// index. This makes the dry run read the same revision the transaction
+	// would evaluate its guard against if executed immediately after.
+	if err := s.read.LinearizableReadNotify(ctx); err != nil {
+		return nil, err
+	}
+	trace.Step("agreement among raft nodes before linearized reading")
+
+	// Resolve the caller identity the same way serialized reads do.
+	ai, err := s.AuthInfoFromCtx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if ai == nil {
+		// checks expect non-nil AuthInfo; use empty credentials
+		ai = &auth.AuthInfo{}
+	}
+
+	// Permission check against the live auth store, identical to the check
+	// applied to real transactions on both the readonly and the raft apply
+	// path.
+	authErr := apply2.CheckTxnAuth(s.authStore, ai, s.lessor, r)
+
+	// Quota check against the live backend. Unlike KV.Txn, a dry run never
+	// raises the NOSPACE alarm: it only reports the projected result.
+	q := serverstorage.NewBackendQuota(s.Logger(), s.Cfg.QuotaBackendBytes, s.Backend(), "txn-explain")
+	quotaOK := q.Available(r)
+	quotaCost := int64(q.Cost(r))
+	quotaRemaining := q.Remaining()
+
+	resp := &pb.TxnExplainResponse{Header: &pb.ResponseHeader{}}
+	if authErr == nil {
+		resp, err = txn.Explain(ctx, s.Logger(), r, s.KV(), s.lessor)
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		// Withhold store-derived information (comparison results, range
+		// contents and projected events) the caller is not permitted to
+		// read; request-derived checks are still reported below.
+		readRev := s.KV().Rev()
+		resp.ReadRevision = readRev
+		resp.WriteRevision = readRev
+	}
+	resp.Header = &pb.ResponseHeader{Revision: resp.ReadRevision}
+
+	// Detect stale auth tokens the same way doSerialize does for reads.
+	if ai.Revision != 0 && ai.Revision != s.authStore.Revision() {
+		return nil, auth.ErrAuthOldRevision
+	}
+
+	resp.Auth = explainAuthCheck(authErr)
+	resp.Quota = &pb.TxnExplainCheck{
+		Allowed:   quotaOK,
+		Cost:      quotaCost,
+		Remaining: quotaRemaining,
+	}
+	if !quotaOK {
+		resp.Quota.Summary = "no space"
+		resp.Quota.Detail = errors.ErrNoSpace.Error()
+	}
+	trace.AddField(
+		traceutil.Field{Key: "read_revision", Value: resp.ReadRevision},
+		traceutil.Field{Key: "write_revision", Value: resp.WriteRevision},
+		traceutil.Field{Key: "auth_allowed", Value: authErr == nil},
+		traceutil.Field{Key: "quota_allowed", Value: quotaOK},
+	)
+	return resp, nil
+}
+
+func explainAuthCheck(authErr error) *pb.TxnExplainCheck {
+	c := &pb.TxnExplainCheck{Allowed: authErr == nil}
+	if authErr == nil {
+		c.Detail = "permission check passed"
+		return c
+	}
+	c.Summary = "permission denied"
+	c.Detail = authErr.Error()
+	return c
 }
 
 func (s *EtcdServer) Compact(ctx context.Context, r *pb.CompactionRequest) (*pb.CompactionResponse, error) {

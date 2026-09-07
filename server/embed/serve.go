@@ -357,6 +357,7 @@ func (sctx *serveCtx) registerGateway(dial func(ctx context.Context) (*grpc.Clie
 
 	handlers := []registerHandlerFunc{
 		etcdservergw.RegisterKVHandler,
+		etcdservergw.RegisterKVExplainHandler,
 		etcdservergw.RegisterWatchHandler,
 		etcdservergw.RegisterLeaseHandler,
 		etcdservergw.RegisterClusterHandler,

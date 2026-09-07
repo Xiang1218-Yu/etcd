@@ -1,0 +1,156 @@
+syntax = "proto3";
+package etcdserverpb;
+
+import "etcd/api/mvccpb/kv.proto";
+import "rpc.proto";
+
+// for grpc-gateway
+import "google/api/annotations.proto";
+
+option go_package = "go.etcd.io/etcd/api/v3/etcdserverpb";
+
+// TxnExplainResponse is the result of dry-running a transaction without
+// applying any of its write operations. It lets the caller inspect which
+// branch the comparisons take, which keys are read and written, what the
+// projected results are and whether the permission/quota checks performed
+// by a real execution would pass, all evaluated at the same revision,
+// lease and watch semantics as a real transaction.
+message TxnExplainResponse {
+  ResponseHeader header = 1;
+
+  // succeeded reports whether the compare guard evaluates to true, i.e.
+  // whether the success branch would be taken.
+  bool succeeded = 2;
+
+  // compare_results reports the evaluation of each compare in the guard,
+  // in the same order as TxnRequest.compare.
+  repeated bool compare_results = 3;
+
+  // read_revision is the store revision at which the transaction is
+  // evaluated. It matches the revision a real linearizable execution
+  // would read at.
+  int64 read_revision = 4;
+
+  // write_revision is the revision at which the write operations would be
+  // committed if the transaction were executed now: read_revision + 1 when
+  // the taken branch contains effective writes, read_revision otherwise.
+  int64 write_revision = 5;
+
+  // read_set lists the keys and key ranges the transaction reads: the
+  // compare targets, the range operations on the taken branch and the
+  // previous key-value lookups performed by put/delete operations.
+  repeated TxnExplainReadOp read_set = 6;
+
+  // write_set lists the put and delete operations on the branch that
+  // would be taken, in execution order (including nested transactions).
+  repeated TxnExplainWriteOp write_set = 7;
+
+  // responses contains the projected responses for the taken branch, in
+  // the same layout as TxnResponse.responses. Range operations are really
+  // evaluated against the store at read_revision; put and delete
+  // responses are projected without writing anything.
+  repeated ResponseOp responses = 8;
+
+  // auth reports the permission check result for the requesting identity.
+  TxnExplainCheck auth = 9;
+
+  // quota reports the backend space quota check result for the request.
+  TxnExplainCheck quota = 10;
+
+  // leases reports the lease checks for every lease referenced by put
+  // operations on the taken branch (existence, TTL and attached keys),
+  // matching the lease validation a real execution performs.
+  repeated TxnExplainLease leases = 11;
+
+  // watch_events projects the events that watchers would observe if the
+  // transaction were executed now, at write_revision and in execution
+  // order, matching the watch semantics of a real transaction.
+  repeated mvccpb.Event watch_events = 12;
+
+  // errors reports non-fatal validation problems detected during the dry
+  // run, such as a referenced lease that does not exist or a range at a
+  // future/compacted revision; a real execution would reject the
+  // transaction with the same errors.
+  repeated string errors = 13;
+}
+
+// TxnExplainReadOp describes one key or key range read by the transaction.
+message TxnExplainReadOp {
+  bytes key = 1;
+  bytes range_end = 2;
+
+  // source identifies why the key or range is read:
+  //   "compare" - read by a transaction comparison,
+  //   "range"   - read by a range operation,
+  //   "prev_kv" - read to fetch the previous key-value pair.
+  string source = 3;
+
+  // count is the number of keys currently matching the read at read_revision.
+  int64 count = 4;
+}
+
+// TxnExplainWriteOp describes one write operation the transaction would
+// execute on the taken branch.
+message TxnExplainWriteOp {
+  // op is the projected write operation (request_put or request_delete_range).
+  RequestOp op = 1;
+
+  // revision is the revision at which the write would be committed.
+  int64 revision = 2;
+
+  // affected is the number of keys the write would create or remove:
+  // 1 for a put (it always produces a new revision), the number of
+  // existing keys in the range for a delete.
+  int64 affected = 3;
+}
+
+// TxnExplainCheck reports the result of one pre-execution check.
+message TxnExplainCheck {
+  // allowed is true when the check passes.
+  bool allowed = 1;
+
+  // summary is a short machine-readable identifier of the failure
+  // (e.g. "permission denied", "no space"); empty when allowed.
+  string summary = 2;
+
+  // detail is a human-readable description of the check result.
+  string detail = 3;
+
+  // cost is the estimated charge against the quota (quota checks only).
+  int64 cost = 4;
+
+  // remaining is the amount of charge left within the quota (quota checks only).
+  int64 remaining = 5;
+}
+
+// TxnExplainLease reports the validation result for one referenced lease.
+message TxnExplainLease {
+  int64 lease_id = 1;
+
+  // exists reports whether the lease currently exists in the lessor,
+  // matching the lease validation performed by a real execution.
+  bool exists = 2;
+
+  // ttl is the granted time-to-live of the lease in seconds.
+  int64 ttl = 3;
+
+  // remaining_ttl is the checkpointed remaining time-to-live in seconds.
+  int64 remaining_ttl = 4;
+
+  // keys is the number of keys currently attached to the lease.
+  int32 keys = 5;
+}
+
+// KVExplain provides read-only pre-execution inspection of transactions.
+// It never modifies the key-value store, raises alarms or produces watch
+// events, and does not interfere with the KV service.
+service KVExplain {
+  // TxnExplain evaluates a transaction request without applying it. The
+  // request is the same TxnRequest accepted by KV.Txn; nothing is written.
+  rpc TxnExplain(TxnRequest) returns (TxnExplainResponse) {
+    option (google.api.http) = {
+      post: "/v3/kv/txn/explain"
+      body: "*"
+    };
+  }
+}
