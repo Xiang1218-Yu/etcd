@@ -158,6 +158,20 @@ service Lease {
         }
     };
   }
+
+  // LeaseTimeToLiveBatch retrieves read-only TTL diagnostics for multiple
+  // leases in a single request. It returns the sampled cluster revision in
+  // the response header, and for each requested lease the remaining TTL,
+  // the number of attached keys and an expiry risk group. It is intended
+  // for cluster governance and lease rotation, where operators need to
+  // decide the order of lease renewal, migration and cleanup. It never
+  // mutates lease state.
+  rpc LeaseTimeToLiveBatch(LeaseTimeToLiveBatchRequest) returns (LeaseTimeToLiveBatchResponse) {
+      option (google.api.http) = {
+        post: "/v3/lease/timetolive/batch"
+        body: "*"
+    };
+  }
 }
 
 service Cluster {
@@ -975,6 +989,69 @@ message LeaseLeasesResponse {
 
   ResponseHeader header = 1;
   repeated LeaseStatus leases = 2;
+}
+
+// LeaseTimeToLiveBatchRequest requests read-only TTL diagnostics for a set
+// of leases.
+message LeaseTimeToLiveBatchRequest {
+  option (versionpb.etcd_version_msg) = "3.8";
+
+  // IDs are the lease IDs to diagnose. When empty, diagnostics for all
+  // existing leases are returned.
+  repeated int64 IDs = 1;
+  // criticalTTL is the remaining-TTL threshold in seconds at or below which
+  // a lease is classified into the "critical" expiry group. It defaults to
+  // 10 seconds when zero.
+  int64 criticalTTL = 2;
+  // warningTTL is the remaining-TTL threshold in seconds at or below which
+  // a lease is classified into the "warning" expiry group. It defaults to
+  // 60 seconds when zero, and is always adjusted to be at least criticalTTL.
+  int64 warningTTL = 3;
+}
+
+// LeaseTTLStatus is the read-only TTL diagnostic for a single lease.
+message LeaseTTLStatus {
+  option (versionpb.etcd_version_msg) = "3.8";
+
+  // ID is the lease ID.
+  int64 ID = 1;
+  // TTL is the remaining TTL in seconds for the lease; the lease will
+  // expire in under TTL+1 seconds. It is -1 when the lease does not exist.
+  int64 TTL = 2;
+  // grantedTTL is the initial granted time in seconds upon lease
+  // creation/renewal. It is zero when the lease does not exist.
+  int64 grantedTTL = 3;
+  // keys is the number of keys attached to the lease.
+  int64 keys = 4;
+  // expiryGroup classifies how soon the lease expires. Possible values are
+  // "critical", "warning", "stable", "expired" and "not_found".
+  string expiryGroup = 5;
+}
+
+// LeaseTTLGroup summarizes the leases falling into one expiry risk group.
+message LeaseTTLGroup {
+  option (versionpb.etcd_version_msg) = "3.8";
+
+  // name is the expiry group name. See LeaseTTLStatus.expiryGroup for the
+  // possible values.
+  string name = 1;
+  // count is the number of leases in the group.
+  int64 count = 2;
+  // IDs are the lease IDs in the group.
+  repeated int64 IDs = 3;
+}
+
+// LeaseTimeToLiveBatchResponse is the response for the LeaseTimeToLiveBatch RPC.
+message LeaseTimeToLiveBatchResponse {
+  option (versionpb.etcd_version_msg) = "3.8";
+
+  ResponseHeader header = 1;
+  // leases contains the TTL diagnostics, sorted by remaining TTL in
+  // ascending order; leases that do not exist come last.
+  repeated LeaseTTLStatus leases = 2;
+  // groups summarizes the diagnostics by expiry risk, ordered from the
+  // most urgent to the least urgent. Only non-empty groups are included.
+  repeated LeaseTTLGroup groups = 3;
 }
 
 message Member {

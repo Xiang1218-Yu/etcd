@@ -129,6 +129,15 @@ type Lessor interface {
 	// Leases lists all leases.
 	Leases() []*Lease
 
+	// TTLBatch returns read-only TTL diagnostics for the given lease IDs:
+	// remaining TTL, granted TTL, attached key count and expiry risk group
+	// for each lease, plus a per-group summary. When ids is empty,
+	// diagnostics for all existing leases are returned. It never mutates
+	// lease state. The boolean result is true when the lessor is not the
+	// primary, in which case the remaining TTLs are not meaningful and the
+	// caller should retry against the current leader.
+	TTLBatch(ids []LeaseID, criticalTTL, warningTTL int64) (*pb.LeaseTimeToLiveBatchResponse, bool)
+
 	// ExpiredLeasesC returns a chan that is used to receive expired leases.
 	ExpiredLeasesC() <-chan []*Lease
 
@@ -872,6 +881,10 @@ func (fl *FakeLessor) Lookup(id LeaseID) *Lease {
 }
 
 func (fl *FakeLessor) Leases() []*Lease { return nil }
+
+func (fl *FakeLessor) TTLBatch(ids []LeaseID, criticalTTL, warningTTL int64) (*pb.LeaseTimeToLiveBatchResponse, bool) {
+	return &pb.LeaseTimeToLiveBatchResponse{}, false
+}
 
 func (fl *FakeLessor) ExpiredLeasesC() <-chan []*Lease { return nil }
 

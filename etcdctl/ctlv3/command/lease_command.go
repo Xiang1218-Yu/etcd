@@ -37,6 +37,7 @@ func NewLeaseCommand() *cobra.Command {
 	lc.AddCommand(NewLeaseGrantCommand())
 	lc.AddCommand(NewLeaseRevokeCommand())
 	lc.AddCommand(NewLeaseTimeToLiveCommand())
+	lc.AddCommand(NewLeaseTimeToLiveBatchCommand())
 	lc.AddCommand(NewLeaseListCommand())
 	lc.AddCommand(NewLeaseKeepAliveCommand())
 
@@ -132,6 +133,46 @@ func leaseTimeToLiveCommandFunc(cmd *cobra.Command, args []string) {
 		cobrautl.ExitWithError(cobrautl.ExitBadConnection, rerr)
 	}
 	display.TimeToLive(resp, timeToLiveKeys)
+}
+
+var (
+	ttlBatchAll         bool
+	ttlBatchCriticalTTL int64
+	ttlBatchWarningTTL  int64
+)
+
+// NewLeaseTimeToLiveBatchCommand returns the cobra command for "lease ttl-batch".
+func NewLeaseTimeToLiveBatchCommand() *cobra.Command {
+	lc := &cobra.Command{
+		Use:   "ttl-batch [leaseID...] [options]",
+		Short: "Get read-only TTL diagnostics for multiple leases",
+		Long: "Gets the remaining TTL, attached key count and expiry risk group " +
+			"for multiple leases in a single request, useful for cluster governance " +
+			"and lease rotation. When no lease ID is given, use --all to diagnose all " +
+			"existing leases.",
+		Run: leaseTimeToLiveBatchCommandFunc,
+	}
+	lc.Flags().BoolVar(&ttlBatchAll, "all", false, "Get TTL diagnostics for all existing leases")
+	lc.Flags().Int64Var(&ttlBatchCriticalTTL, "critical-ttl", 10, "Remaining TTL in seconds at or below which a lease is grouped as critical")
+	lc.Flags().Int64Var(&ttlBatchWarningTTL, "warning-ttl", 60, "Remaining TTL in seconds at or below which a lease is grouped as warning")
+	return lc
+}
+
+// leaseTimeToLiveBatchCommandFunc executes the "lease ttl-batch" command.
+func leaseTimeToLiveBatchCommandFunc(cmd *cobra.Command, args []string) {
+	if len(args) == 0 && !ttlBatchAll {
+		cobrautl.ExitWithError(cobrautl.ExitBadArgs, fmt.Errorf("lease ttl-batch command needs lease ID arguments or the --all flag"))
+	}
+	ids := make([]v3.LeaseID, 0, len(args))
+	for _, arg := range args {
+		ids = append(ids, leaseFromArgs(arg))
+	}
+	opts := []v3.LeaseOption{v3.WithExpiryRiskThresholds(ttlBatchCriticalTTL, ttlBatchWarningTTL)}
+	resp, rerr := mustClientFromCmd(cmd).TimeToLiveBatch(context.TODO(), ids, opts...)
+	if rerr != nil {
+		cobrautl.ExitWithError(cobrautl.ExitBadConnection, rerr)
+	}
+	display.TimeToLiveBatch(resp)
 }
 
 // NewLeaseListCommand returns the cobra command for "lease list".

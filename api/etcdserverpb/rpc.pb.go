@@ -381,7 +381,7 @@ func (x AlarmRequest_AlarmAction) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use AlarmRequest_AlarmAction.Descriptor instead.
 func (AlarmRequest_AlarmAction) EnumDescriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{54, 0}
+	return file_rpc_proto_rawDescGZIP(), []int{58, 0}
 }
 
 type DowngradeRequest_DowngradeAction int32
@@ -430,7 +430,7 @@ func (x DowngradeRequest_DowngradeAction) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DowngradeRequest_DowngradeAction.Descriptor instead.
 func (DowngradeRequest_DowngradeAction) EnumDescriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{57, 0}
+	return file_rpc_proto_rawDescGZIP(), []int{61, 0}
 }
 
 type ResponseHeader struct {
@@ -3145,6 +3145,291 @@ func (x *LeaseLeasesResponse) GetLeases() []*LeaseStatus {
 	return nil
 }
 
+// LeaseTimeToLiveBatchRequest requests read-only TTL diagnostics for a set
+// of leases.
+type LeaseTimeToLiveBatchRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// IDs are the lease IDs to diagnose. When empty, diagnostics for all
+	// existing leases are returned.
+	IDs []int64 `protobuf:"varint,1,rep,packed,name=IDs,proto3" json:"IDs,omitempty"`
+	// criticalTTL is the remaining-TTL threshold in seconds at or below which
+	// a lease is classified into the "critical" expiry group. It defaults to
+	// 10 seconds when zero.
+	CriticalTTL int64 `protobuf:"varint,2,opt,name=criticalTTL,proto3" json:"criticalTTL,omitempty"`
+	// warningTTL is the remaining-TTL threshold in seconds at or below which
+	// a lease is classified into the "warning" expiry group. It defaults to
+	// 60 seconds when zero, and is always adjusted to be at least criticalTTL.
+	WarningTTL    int64 `protobuf:"varint,3,opt,name=warningTTL,proto3" json:"warningTTL,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeaseTimeToLiveBatchRequest) Reset() {
+	*x = LeaseTimeToLiveBatchRequest{}
+	mi := &file_rpc_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaseTimeToLiveBatchRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaseTimeToLiveBatchRequest) ProtoMessage() {}
+
+func (x *LeaseTimeToLiveBatchRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_rpc_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaseTimeToLiveBatchRequest.ProtoReflect.Descriptor instead.
+func (*LeaseTimeToLiveBatchRequest) Descriptor() ([]byte, []int) {
+	return file_rpc_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *LeaseTimeToLiveBatchRequest) GetIDs() []int64 {
+	if x != nil {
+		return x.IDs
+	}
+	return nil
+}
+
+func (x *LeaseTimeToLiveBatchRequest) GetCriticalTTL() int64 {
+	if x != nil {
+		return x.CriticalTTL
+	}
+	return 0
+}
+
+func (x *LeaseTimeToLiveBatchRequest) GetWarningTTL() int64 {
+	if x != nil {
+		return x.WarningTTL
+	}
+	return 0
+}
+
+// LeaseTTLStatus is the read-only TTL diagnostic for a single lease.
+type LeaseTTLStatus struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID is the lease ID.
+	ID int64 `protobuf:"varint,1,opt,name=ID,proto3" json:"ID,omitempty"`
+	// TTL is the remaining TTL in seconds for the lease; the lease will
+	// expire in under TTL+1 seconds. It is -1 when the lease does not exist.
+	TTL int64 `protobuf:"varint,2,opt,name=TTL,proto3" json:"TTL,omitempty"`
+	// grantedTTL is the initial granted time in seconds upon lease
+	// creation/renewal. It is zero when the lease does not exist.
+	GrantedTTL int64 `protobuf:"varint,3,opt,name=grantedTTL,proto3" json:"grantedTTL,omitempty"`
+	// keys is the number of keys attached to the lease.
+	Keys int64 `protobuf:"varint,4,opt,name=keys,proto3" json:"keys,omitempty"`
+	// expiryGroup classifies how soon the lease expires. Possible values are
+	// "critical", "warning", "stable", "expired" and "not_found".
+	ExpiryGroup   string `protobuf:"bytes,5,opt,name=expiryGroup,proto3" json:"expiryGroup,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeaseTTLStatus) Reset() {
+	*x = LeaseTTLStatus{}
+	mi := &file_rpc_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaseTTLStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaseTTLStatus) ProtoMessage() {}
+
+func (x *LeaseTTLStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_rpc_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaseTTLStatus.ProtoReflect.Descriptor instead.
+func (*LeaseTTLStatus) Descriptor() ([]byte, []int) {
+	return file_rpc_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *LeaseTTLStatus) GetID() int64 {
+	if x != nil {
+		return x.ID
+	}
+	return 0
+}
+
+func (x *LeaseTTLStatus) GetTTL() int64 {
+	if x != nil {
+		return x.TTL
+	}
+	return 0
+}
+
+func (x *LeaseTTLStatus) GetGrantedTTL() int64 {
+	if x != nil {
+		return x.GrantedTTL
+	}
+	return 0
+}
+
+func (x *LeaseTTLStatus) GetKeys() int64 {
+	if x != nil {
+		return x.Keys
+	}
+	return 0
+}
+
+func (x *LeaseTTLStatus) GetExpiryGroup() string {
+	if x != nil {
+		return x.ExpiryGroup
+	}
+	return ""
+}
+
+// LeaseTTLGroup summarizes the leases falling into one expiry risk group.
+type LeaseTTLGroup struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// name is the expiry group name. See LeaseTTLStatus.expiryGroup for the
+	// possible values.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// count is the number of leases in the group.
+	Count int64 `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`
+	// IDs are the lease IDs in the group.
+	IDs           []int64 `protobuf:"varint,3,rep,packed,name=IDs,proto3" json:"IDs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeaseTTLGroup) Reset() {
+	*x = LeaseTTLGroup{}
+	mi := &file_rpc_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaseTTLGroup) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaseTTLGroup) ProtoMessage() {}
+
+func (x *LeaseTTLGroup) ProtoReflect() protoreflect.Message {
+	mi := &file_rpc_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaseTTLGroup.ProtoReflect.Descriptor instead.
+func (*LeaseTTLGroup) Descriptor() ([]byte, []int) {
+	return file_rpc_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *LeaseTTLGroup) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *LeaseTTLGroup) GetCount() int64 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+func (x *LeaseTTLGroup) GetIDs() []int64 {
+	if x != nil {
+		return x.IDs
+	}
+	return nil
+}
+
+// LeaseTimeToLiveBatchResponse is the response for the LeaseTimeToLiveBatch RPC.
+type LeaseTimeToLiveBatchResponse struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Header *ResponseHeader        `protobuf:"bytes,1,opt,name=header,proto3" json:"header,omitempty"`
+	// leases contains the TTL diagnostics, sorted by remaining TTL in
+	// ascending order; leases that do not exist come last.
+	Leases []*LeaseTTLStatus `protobuf:"bytes,2,rep,name=leases,proto3" json:"leases,omitempty"`
+	// groups summarizes the diagnostics by expiry risk, ordered from the
+	// most urgent to the least urgent. Only non-empty groups are included.
+	Groups        []*LeaseTTLGroup `protobuf:"bytes,3,rep,name=groups,proto3" json:"groups,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeaseTimeToLiveBatchResponse) Reset() {
+	*x = LeaseTimeToLiveBatchResponse{}
+	mi := &file_rpc_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaseTimeToLiveBatchResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaseTimeToLiveBatchResponse) ProtoMessage() {}
+
+func (x *LeaseTimeToLiveBatchResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_rpc_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaseTimeToLiveBatchResponse.ProtoReflect.Descriptor instead.
+func (*LeaseTimeToLiveBatchResponse) Descriptor() ([]byte, []int) {
+	return file_rpc_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *LeaseTimeToLiveBatchResponse) GetHeader() *ResponseHeader {
+	if x != nil {
+		return x.Header
+	}
+	return nil
+}
+
+func (x *LeaseTimeToLiveBatchResponse) GetLeases() []*LeaseTTLStatus {
+	if x != nil {
+		return x.Leases
+	}
+	return nil
+}
+
+func (x *LeaseTimeToLiveBatchResponse) GetGroups() []*LeaseTTLGroup {
+	if x != nil {
+		return x.Groups
+	}
+	return nil
+}
+
 type Member struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// ID is the member ID for this member.
@@ -3163,7 +3448,7 @@ type Member struct {
 
 func (x *Member) Reset() {
 	*x = Member{}
-	mi := &file_rpc_proto_msgTypes[39]
+	mi := &file_rpc_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3175,7 +3460,7 @@ func (x *Member) String() string {
 func (*Member) ProtoMessage() {}
 
 func (x *Member) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[39]
+	mi := &file_rpc_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3188,7 +3473,7 @@ func (x *Member) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Member.ProtoReflect.Descriptor instead.
 func (*Member) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{39}
+	return file_rpc_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *Member) GetID() uint64 {
@@ -3238,7 +3523,7 @@ type MemberAddRequest struct {
 
 func (x *MemberAddRequest) Reset() {
 	*x = MemberAddRequest{}
-	mi := &file_rpc_proto_msgTypes[40]
+	mi := &file_rpc_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3250,7 +3535,7 @@ func (x *MemberAddRequest) String() string {
 func (*MemberAddRequest) ProtoMessage() {}
 
 func (x *MemberAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[40]
+	mi := &file_rpc_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3263,7 +3548,7 @@ func (x *MemberAddRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemberAddRequest.ProtoReflect.Descriptor instead.
 func (*MemberAddRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{40}
+	return file_rpc_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *MemberAddRequest) GetPeerURLs() []string {
@@ -3293,7 +3578,7 @@ type MemberAddResponse struct {
 
 func (x *MemberAddResponse) Reset() {
 	*x = MemberAddResponse{}
-	mi := &file_rpc_proto_msgTypes[41]
+	mi := &file_rpc_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3305,7 +3590,7 @@ func (x *MemberAddResponse) String() string {
 func (*MemberAddResponse) ProtoMessage() {}
 
 func (x *MemberAddResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[41]
+	mi := &file_rpc_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3318,7 +3603,7 @@ func (x *MemberAddResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemberAddResponse.ProtoReflect.Descriptor instead.
 func (*MemberAddResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{41}
+	return file_rpc_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *MemberAddResponse) GetHeader() *ResponseHeader {
@@ -3352,7 +3637,7 @@ type MemberRemoveRequest struct {
 
 func (x *MemberRemoveRequest) Reset() {
 	*x = MemberRemoveRequest{}
-	mi := &file_rpc_proto_msgTypes[42]
+	mi := &file_rpc_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3364,7 +3649,7 @@ func (x *MemberRemoveRequest) String() string {
 func (*MemberRemoveRequest) ProtoMessage() {}
 
 func (x *MemberRemoveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[42]
+	mi := &file_rpc_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3377,7 +3662,7 @@ func (x *MemberRemoveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemberRemoveRequest.ProtoReflect.Descriptor instead.
 func (*MemberRemoveRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{42}
+	return file_rpc_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *MemberRemoveRequest) GetID() uint64 {
@@ -3398,7 +3683,7 @@ type MemberRemoveResponse struct {
 
 func (x *MemberRemoveResponse) Reset() {
 	*x = MemberRemoveResponse{}
-	mi := &file_rpc_proto_msgTypes[43]
+	mi := &file_rpc_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3410,7 +3695,7 @@ func (x *MemberRemoveResponse) String() string {
 func (*MemberRemoveResponse) ProtoMessage() {}
 
 func (x *MemberRemoveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[43]
+	mi := &file_rpc_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3423,7 +3708,7 @@ func (x *MemberRemoveResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemberRemoveResponse.ProtoReflect.Descriptor instead.
 func (*MemberRemoveResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{43}
+	return file_rpc_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *MemberRemoveResponse) GetHeader() *ResponseHeader {
@@ -3452,7 +3737,7 @@ type MemberUpdateRequest struct {
 
 func (x *MemberUpdateRequest) Reset() {
 	*x = MemberUpdateRequest{}
-	mi := &file_rpc_proto_msgTypes[44]
+	mi := &file_rpc_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3464,7 +3749,7 @@ func (x *MemberUpdateRequest) String() string {
 func (*MemberUpdateRequest) ProtoMessage() {}
 
 func (x *MemberUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[44]
+	mi := &file_rpc_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3477,7 +3762,7 @@ func (x *MemberUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemberUpdateRequest.ProtoReflect.Descriptor instead.
 func (*MemberUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{44}
+	return file_rpc_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *MemberUpdateRequest) GetID() uint64 {
@@ -3505,7 +3790,7 @@ type MemberUpdateResponse struct {
 
 func (x *MemberUpdateResponse) Reset() {
 	*x = MemberUpdateResponse{}
-	mi := &file_rpc_proto_msgTypes[45]
+	mi := &file_rpc_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3517,7 +3802,7 @@ func (x *MemberUpdateResponse) String() string {
 func (*MemberUpdateResponse) ProtoMessage() {}
 
 func (x *MemberUpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[45]
+	mi := &file_rpc_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3530,7 +3815,7 @@ func (x *MemberUpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemberUpdateResponse.ProtoReflect.Descriptor instead.
 func (*MemberUpdateResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{45}
+	return file_rpc_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *MemberUpdateResponse) GetHeader() *ResponseHeader {
@@ -3556,7 +3841,7 @@ type MemberListRequest struct {
 
 func (x *MemberListRequest) Reset() {
 	*x = MemberListRequest{}
-	mi := &file_rpc_proto_msgTypes[46]
+	mi := &file_rpc_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3568,7 +3853,7 @@ func (x *MemberListRequest) String() string {
 func (*MemberListRequest) ProtoMessage() {}
 
 func (x *MemberListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[46]
+	mi := &file_rpc_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3581,7 +3866,7 @@ func (x *MemberListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemberListRequest.ProtoReflect.Descriptor instead.
 func (*MemberListRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{46}
+	return file_rpc_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *MemberListRequest) GetLinearizable() bool {
@@ -3602,7 +3887,7 @@ type MemberListResponse struct {
 
 func (x *MemberListResponse) Reset() {
 	*x = MemberListResponse{}
-	mi := &file_rpc_proto_msgTypes[47]
+	mi := &file_rpc_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3614,7 +3899,7 @@ func (x *MemberListResponse) String() string {
 func (*MemberListResponse) ProtoMessage() {}
 
 func (x *MemberListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[47]
+	mi := &file_rpc_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3627,7 +3912,7 @@ func (x *MemberListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemberListResponse.ProtoReflect.Descriptor instead.
 func (*MemberListResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{47}
+	return file_rpc_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *MemberListResponse) GetHeader() *ResponseHeader {
@@ -3654,7 +3939,7 @@ type MemberPromoteRequest struct {
 
 func (x *MemberPromoteRequest) Reset() {
 	*x = MemberPromoteRequest{}
-	mi := &file_rpc_proto_msgTypes[48]
+	mi := &file_rpc_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3666,7 +3951,7 @@ func (x *MemberPromoteRequest) String() string {
 func (*MemberPromoteRequest) ProtoMessage() {}
 
 func (x *MemberPromoteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[48]
+	mi := &file_rpc_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3679,7 +3964,7 @@ func (x *MemberPromoteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemberPromoteRequest.ProtoReflect.Descriptor instead.
 func (*MemberPromoteRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{48}
+	return file_rpc_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *MemberPromoteRequest) GetID() uint64 {
@@ -3700,7 +3985,7 @@ type MemberPromoteResponse struct {
 
 func (x *MemberPromoteResponse) Reset() {
 	*x = MemberPromoteResponse{}
-	mi := &file_rpc_proto_msgTypes[49]
+	mi := &file_rpc_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3712,7 +3997,7 @@ func (x *MemberPromoteResponse) String() string {
 func (*MemberPromoteResponse) ProtoMessage() {}
 
 func (x *MemberPromoteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[49]
+	mi := &file_rpc_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3725,7 +4010,7 @@ func (x *MemberPromoteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemberPromoteResponse.ProtoReflect.Descriptor instead.
 func (*MemberPromoteResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{49}
+	return file_rpc_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *MemberPromoteResponse) GetHeader() *ResponseHeader {
@@ -3750,7 +4035,7 @@ type DefragmentRequest struct {
 
 func (x *DefragmentRequest) Reset() {
 	*x = DefragmentRequest{}
-	mi := &file_rpc_proto_msgTypes[50]
+	mi := &file_rpc_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3762,7 +4047,7 @@ func (x *DefragmentRequest) String() string {
 func (*DefragmentRequest) ProtoMessage() {}
 
 func (x *DefragmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[50]
+	mi := &file_rpc_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3775,7 +4060,7 @@ func (x *DefragmentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DefragmentRequest.ProtoReflect.Descriptor instead.
 func (*DefragmentRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{50}
+	return file_rpc_proto_rawDescGZIP(), []int{54}
 }
 
 type DefragmentResponse struct {
@@ -3787,7 +4072,7 @@ type DefragmentResponse struct {
 
 func (x *DefragmentResponse) Reset() {
 	*x = DefragmentResponse{}
-	mi := &file_rpc_proto_msgTypes[51]
+	mi := &file_rpc_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3799,7 +4084,7 @@ func (x *DefragmentResponse) String() string {
 func (*DefragmentResponse) ProtoMessage() {}
 
 func (x *DefragmentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[51]
+	mi := &file_rpc_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3812,7 +4097,7 @@ func (x *DefragmentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DefragmentResponse.ProtoReflect.Descriptor instead.
 func (*DefragmentResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{51}
+	return file_rpc_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *DefragmentResponse) GetHeader() *ResponseHeader {
@@ -3832,7 +4117,7 @@ type MoveLeaderRequest struct {
 
 func (x *MoveLeaderRequest) Reset() {
 	*x = MoveLeaderRequest{}
-	mi := &file_rpc_proto_msgTypes[52]
+	mi := &file_rpc_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3844,7 +4129,7 @@ func (x *MoveLeaderRequest) String() string {
 func (*MoveLeaderRequest) ProtoMessage() {}
 
 func (x *MoveLeaderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[52]
+	mi := &file_rpc_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3857,7 +4142,7 @@ func (x *MoveLeaderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveLeaderRequest.ProtoReflect.Descriptor instead.
 func (*MoveLeaderRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{52}
+	return file_rpc_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *MoveLeaderRequest) GetTargetID() uint64 {
@@ -3876,7 +4161,7 @@ type MoveLeaderResponse struct {
 
 func (x *MoveLeaderResponse) Reset() {
 	*x = MoveLeaderResponse{}
-	mi := &file_rpc_proto_msgTypes[53]
+	mi := &file_rpc_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3888,7 +4173,7 @@ func (x *MoveLeaderResponse) String() string {
 func (*MoveLeaderResponse) ProtoMessage() {}
 
 func (x *MoveLeaderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[53]
+	mi := &file_rpc_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3901,7 +4186,7 @@ func (x *MoveLeaderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveLeaderResponse.ProtoReflect.Descriptor instead.
 func (*MoveLeaderResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{53}
+	return file_rpc_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *MoveLeaderResponse) GetHeader() *ResponseHeader {
@@ -3928,7 +4213,7 @@ type AlarmRequest struct {
 
 func (x *AlarmRequest) Reset() {
 	*x = AlarmRequest{}
-	mi := &file_rpc_proto_msgTypes[54]
+	mi := &file_rpc_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3940,7 +4225,7 @@ func (x *AlarmRequest) String() string {
 func (*AlarmRequest) ProtoMessage() {}
 
 func (x *AlarmRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[54]
+	mi := &file_rpc_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3953,7 +4238,7 @@ func (x *AlarmRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AlarmRequest.ProtoReflect.Descriptor instead.
 func (*AlarmRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{54}
+	return file_rpc_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *AlarmRequest) GetAction() AlarmRequest_AlarmAction {
@@ -3989,7 +4274,7 @@ type AlarmMember struct {
 
 func (x *AlarmMember) Reset() {
 	*x = AlarmMember{}
-	mi := &file_rpc_proto_msgTypes[55]
+	mi := &file_rpc_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4001,7 +4286,7 @@ func (x *AlarmMember) String() string {
 func (*AlarmMember) ProtoMessage() {}
 
 func (x *AlarmMember) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[55]
+	mi := &file_rpc_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4014,7 +4299,7 @@ func (x *AlarmMember) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AlarmMember.ProtoReflect.Descriptor instead.
 func (*AlarmMember) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{55}
+	return file_rpc_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *AlarmMember) GetMemberID() uint64 {
@@ -4042,7 +4327,7 @@ type AlarmResponse struct {
 
 func (x *AlarmResponse) Reset() {
 	*x = AlarmResponse{}
-	mi := &file_rpc_proto_msgTypes[56]
+	mi := &file_rpc_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4054,7 +4339,7 @@ func (x *AlarmResponse) String() string {
 func (*AlarmResponse) ProtoMessage() {}
 
 func (x *AlarmResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[56]
+	mi := &file_rpc_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4067,7 +4352,7 @@ func (x *AlarmResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AlarmResponse.ProtoReflect.Descriptor instead.
 func (*AlarmResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{56}
+	return file_rpc_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *AlarmResponse) GetHeader() *ResponseHeader {
@@ -4098,7 +4383,7 @@ type DowngradeRequest struct {
 
 func (x *DowngradeRequest) Reset() {
 	*x = DowngradeRequest{}
-	mi := &file_rpc_proto_msgTypes[57]
+	mi := &file_rpc_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4110,7 +4395,7 @@ func (x *DowngradeRequest) String() string {
 func (*DowngradeRequest) ProtoMessage() {}
 
 func (x *DowngradeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[57]
+	mi := &file_rpc_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4123,7 +4408,7 @@ func (x *DowngradeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DowngradeRequest.ProtoReflect.Descriptor instead.
 func (*DowngradeRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{57}
+	return file_rpc_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *DowngradeRequest) GetAction() DowngradeRequest_DowngradeAction {
@@ -4151,7 +4436,7 @@ type DowngradeResponse struct {
 
 func (x *DowngradeResponse) Reset() {
 	*x = DowngradeResponse{}
-	mi := &file_rpc_proto_msgTypes[58]
+	mi := &file_rpc_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4163,7 +4448,7 @@ func (x *DowngradeResponse) String() string {
 func (*DowngradeResponse) ProtoMessage() {}
 
 func (x *DowngradeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[58]
+	mi := &file_rpc_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4176,7 +4461,7 @@ func (x *DowngradeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DowngradeResponse.ProtoReflect.Descriptor instead.
 func (*DowngradeResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{58}
+	return file_rpc_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *DowngradeResponse) GetHeader() *ResponseHeader {
@@ -4206,7 +4491,7 @@ type DowngradeVersionTestRequest struct {
 
 func (x *DowngradeVersionTestRequest) Reset() {
 	*x = DowngradeVersionTestRequest{}
-	mi := &file_rpc_proto_msgTypes[59]
+	mi := &file_rpc_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4218,7 +4503,7 @@ func (x *DowngradeVersionTestRequest) String() string {
 func (*DowngradeVersionTestRequest) ProtoMessage() {}
 
 func (x *DowngradeVersionTestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[59]
+	mi := &file_rpc_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4231,7 +4516,7 @@ func (x *DowngradeVersionTestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DowngradeVersionTestRequest.ProtoReflect.Descriptor instead.
 func (*DowngradeVersionTestRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{59}
+	return file_rpc_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *DowngradeVersionTestRequest) GetVer() string {
@@ -4249,7 +4534,7 @@ type StatusRequest struct {
 
 func (x *StatusRequest) Reset() {
 	*x = StatusRequest{}
-	mi := &file_rpc_proto_msgTypes[60]
+	mi := &file_rpc_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4261,7 +4546,7 @@ func (x *StatusRequest) String() string {
 func (*StatusRequest) ProtoMessage() {}
 
 func (x *StatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[60]
+	mi := &file_rpc_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4274,7 +4559,7 @@ func (x *StatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StatusRequest.ProtoReflect.Descriptor instead.
 func (*StatusRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{60}
+	return file_rpc_proto_rawDescGZIP(), []int{64}
 }
 
 type StatusResponse struct {
@@ -4310,7 +4595,7 @@ type StatusResponse struct {
 
 func (x *StatusResponse) Reset() {
 	*x = StatusResponse{}
-	mi := &file_rpc_proto_msgTypes[61]
+	mi := &file_rpc_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4322,7 +4607,7 @@ func (x *StatusResponse) String() string {
 func (*StatusResponse) ProtoMessage() {}
 
 func (x *StatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[61]
+	mi := &file_rpc_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4335,7 +4620,7 @@ func (x *StatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StatusResponse.ProtoReflect.Descriptor instead.
 func (*StatusResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{61}
+	return file_rpc_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *StatusResponse) GetHeader() *ResponseHeader {
@@ -4441,7 +4726,7 @@ type DowngradeInfo struct {
 
 func (x *DowngradeInfo) Reset() {
 	*x = DowngradeInfo{}
-	mi := &file_rpc_proto_msgTypes[62]
+	mi := &file_rpc_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4453,7 +4738,7 @@ func (x *DowngradeInfo) String() string {
 func (*DowngradeInfo) ProtoMessage() {}
 
 func (x *DowngradeInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[62]
+	mi := &file_rpc_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4466,7 +4751,7 @@ func (x *DowngradeInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DowngradeInfo.ProtoReflect.Descriptor instead.
 func (*DowngradeInfo) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{62}
+	return file_rpc_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *DowngradeInfo) GetEnabled() bool {
@@ -4491,7 +4776,7 @@ type AuthEnableRequest struct {
 
 func (x *AuthEnableRequest) Reset() {
 	*x = AuthEnableRequest{}
-	mi := &file_rpc_proto_msgTypes[63]
+	mi := &file_rpc_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4503,7 +4788,7 @@ func (x *AuthEnableRequest) String() string {
 func (*AuthEnableRequest) ProtoMessage() {}
 
 func (x *AuthEnableRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[63]
+	mi := &file_rpc_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4516,7 +4801,7 @@ func (x *AuthEnableRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthEnableRequest.ProtoReflect.Descriptor instead.
 func (*AuthEnableRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{63}
+	return file_rpc_proto_rawDescGZIP(), []int{67}
 }
 
 type AuthDisableRequest struct {
@@ -4527,7 +4812,7 @@ type AuthDisableRequest struct {
 
 func (x *AuthDisableRequest) Reset() {
 	*x = AuthDisableRequest{}
-	mi := &file_rpc_proto_msgTypes[64]
+	mi := &file_rpc_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4539,7 +4824,7 @@ func (x *AuthDisableRequest) String() string {
 func (*AuthDisableRequest) ProtoMessage() {}
 
 func (x *AuthDisableRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[64]
+	mi := &file_rpc_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4552,7 +4837,7 @@ func (x *AuthDisableRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthDisableRequest.ProtoReflect.Descriptor instead.
 func (*AuthDisableRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{64}
+	return file_rpc_proto_rawDescGZIP(), []int{68}
 }
 
 type AuthStatusRequest struct {
@@ -4563,7 +4848,7 @@ type AuthStatusRequest struct {
 
 func (x *AuthStatusRequest) Reset() {
 	*x = AuthStatusRequest{}
-	mi := &file_rpc_proto_msgTypes[65]
+	mi := &file_rpc_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4575,7 +4860,7 @@ func (x *AuthStatusRequest) String() string {
 func (*AuthStatusRequest) ProtoMessage() {}
 
 func (x *AuthStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[65]
+	mi := &file_rpc_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4588,7 +4873,7 @@ func (x *AuthStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthStatusRequest.ProtoReflect.Descriptor instead.
 func (*AuthStatusRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{65}
+	return file_rpc_proto_rawDescGZIP(), []int{69}
 }
 
 type AuthenticateRequest struct {
@@ -4601,7 +4886,7 @@ type AuthenticateRequest struct {
 
 func (x *AuthenticateRequest) Reset() {
 	*x = AuthenticateRequest{}
-	mi := &file_rpc_proto_msgTypes[66]
+	mi := &file_rpc_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4613,7 +4898,7 @@ func (x *AuthenticateRequest) String() string {
 func (*AuthenticateRequest) ProtoMessage() {}
 
 func (x *AuthenticateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[66]
+	mi := &file_rpc_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4626,7 +4911,7 @@ func (x *AuthenticateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthenticateRequest.ProtoReflect.Descriptor instead.
 func (*AuthenticateRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{66}
+	return file_rpc_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *AuthenticateRequest) GetName() string {
@@ -4655,7 +4940,7 @@ type AuthUserAddRequest struct {
 
 func (x *AuthUserAddRequest) Reset() {
 	*x = AuthUserAddRequest{}
-	mi := &file_rpc_proto_msgTypes[67]
+	mi := &file_rpc_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4667,7 +4952,7 @@ func (x *AuthUserAddRequest) String() string {
 func (*AuthUserAddRequest) ProtoMessage() {}
 
 func (x *AuthUserAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[67]
+	mi := &file_rpc_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4680,7 +4965,7 @@ func (x *AuthUserAddRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthUserAddRequest.ProtoReflect.Descriptor instead.
 func (*AuthUserAddRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{67}
+	return file_rpc_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *AuthUserAddRequest) GetName() string {
@@ -4720,7 +5005,7 @@ type AuthUserGetRequest struct {
 
 func (x *AuthUserGetRequest) Reset() {
 	*x = AuthUserGetRequest{}
-	mi := &file_rpc_proto_msgTypes[68]
+	mi := &file_rpc_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4732,7 +5017,7 @@ func (x *AuthUserGetRequest) String() string {
 func (*AuthUserGetRequest) ProtoMessage() {}
 
 func (x *AuthUserGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[68]
+	mi := &file_rpc_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4745,7 +5030,7 @@ func (x *AuthUserGetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthUserGetRequest.ProtoReflect.Descriptor instead.
 func (*AuthUserGetRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{68}
+	return file_rpc_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *AuthUserGetRequest) GetName() string {
@@ -4765,7 +5050,7 @@ type AuthUserDeleteRequest struct {
 
 func (x *AuthUserDeleteRequest) Reset() {
 	*x = AuthUserDeleteRequest{}
-	mi := &file_rpc_proto_msgTypes[69]
+	mi := &file_rpc_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4777,7 +5062,7 @@ func (x *AuthUserDeleteRequest) String() string {
 func (*AuthUserDeleteRequest) ProtoMessage() {}
 
 func (x *AuthUserDeleteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[69]
+	mi := &file_rpc_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4790,7 +5075,7 @@ func (x *AuthUserDeleteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthUserDeleteRequest.ProtoReflect.Descriptor instead.
 func (*AuthUserDeleteRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{69}
+	return file_rpc_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *AuthUserDeleteRequest) GetName() string {
@@ -4814,7 +5099,7 @@ type AuthUserChangePasswordRequest struct {
 
 func (x *AuthUserChangePasswordRequest) Reset() {
 	*x = AuthUserChangePasswordRequest{}
-	mi := &file_rpc_proto_msgTypes[70]
+	mi := &file_rpc_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4826,7 +5111,7 @@ func (x *AuthUserChangePasswordRequest) String() string {
 func (*AuthUserChangePasswordRequest) ProtoMessage() {}
 
 func (x *AuthUserChangePasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[70]
+	mi := &file_rpc_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4839,7 +5124,7 @@ func (x *AuthUserChangePasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthUserChangePasswordRequest.ProtoReflect.Descriptor instead.
 func (*AuthUserChangePasswordRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{70}
+	return file_rpc_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *AuthUserChangePasswordRequest) GetName() string {
@@ -4875,7 +5160,7 @@ type AuthUserGrantRoleRequest struct {
 
 func (x *AuthUserGrantRoleRequest) Reset() {
 	*x = AuthUserGrantRoleRequest{}
-	mi := &file_rpc_proto_msgTypes[71]
+	mi := &file_rpc_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4887,7 +5172,7 @@ func (x *AuthUserGrantRoleRequest) String() string {
 func (*AuthUserGrantRoleRequest) ProtoMessage() {}
 
 func (x *AuthUserGrantRoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[71]
+	mi := &file_rpc_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4900,7 +5185,7 @@ func (x *AuthUserGrantRoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthUserGrantRoleRequest.ProtoReflect.Descriptor instead.
 func (*AuthUserGrantRoleRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{71}
+	return file_rpc_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *AuthUserGrantRoleRequest) GetUser() string {
@@ -4927,7 +5212,7 @@ type AuthUserRevokeRoleRequest struct {
 
 func (x *AuthUserRevokeRoleRequest) Reset() {
 	*x = AuthUserRevokeRoleRequest{}
-	mi := &file_rpc_proto_msgTypes[72]
+	mi := &file_rpc_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4939,7 +5224,7 @@ func (x *AuthUserRevokeRoleRequest) String() string {
 func (*AuthUserRevokeRoleRequest) ProtoMessage() {}
 
 func (x *AuthUserRevokeRoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[72]
+	mi := &file_rpc_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4952,7 +5237,7 @@ func (x *AuthUserRevokeRoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthUserRevokeRoleRequest.ProtoReflect.Descriptor instead.
 func (*AuthUserRevokeRoleRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{72}
+	return file_rpc_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *AuthUserRevokeRoleRequest) GetName() string {
@@ -4979,7 +5264,7 @@ type AuthRoleAddRequest struct {
 
 func (x *AuthRoleAddRequest) Reset() {
 	*x = AuthRoleAddRequest{}
-	mi := &file_rpc_proto_msgTypes[73]
+	mi := &file_rpc_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4991,7 +5276,7 @@ func (x *AuthRoleAddRequest) String() string {
 func (*AuthRoleAddRequest) ProtoMessage() {}
 
 func (x *AuthRoleAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[73]
+	mi := &file_rpc_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5004,7 +5289,7 @@ func (x *AuthRoleAddRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRoleAddRequest.ProtoReflect.Descriptor instead.
 func (*AuthRoleAddRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{73}
+	return file_rpc_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *AuthRoleAddRequest) GetName() string {
@@ -5023,7 +5308,7 @@ type AuthRoleGetRequest struct {
 
 func (x *AuthRoleGetRequest) Reset() {
 	*x = AuthRoleGetRequest{}
-	mi := &file_rpc_proto_msgTypes[74]
+	mi := &file_rpc_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5035,7 +5320,7 @@ func (x *AuthRoleGetRequest) String() string {
 func (*AuthRoleGetRequest) ProtoMessage() {}
 
 func (x *AuthRoleGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[74]
+	mi := &file_rpc_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5048,7 +5333,7 @@ func (x *AuthRoleGetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRoleGetRequest.ProtoReflect.Descriptor instead.
 func (*AuthRoleGetRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{74}
+	return file_rpc_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *AuthRoleGetRequest) GetRole() string {
@@ -5066,7 +5351,7 @@ type AuthUserListRequest struct {
 
 func (x *AuthUserListRequest) Reset() {
 	*x = AuthUserListRequest{}
-	mi := &file_rpc_proto_msgTypes[75]
+	mi := &file_rpc_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5078,7 +5363,7 @@ func (x *AuthUserListRequest) String() string {
 func (*AuthUserListRequest) ProtoMessage() {}
 
 func (x *AuthUserListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[75]
+	mi := &file_rpc_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5091,7 +5376,7 @@ func (x *AuthUserListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthUserListRequest.ProtoReflect.Descriptor instead.
 func (*AuthUserListRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{75}
+	return file_rpc_proto_rawDescGZIP(), []int{79}
 }
 
 type AuthRoleListRequest struct {
@@ -5102,7 +5387,7 @@ type AuthRoleListRequest struct {
 
 func (x *AuthRoleListRequest) Reset() {
 	*x = AuthRoleListRequest{}
-	mi := &file_rpc_proto_msgTypes[76]
+	mi := &file_rpc_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5114,7 +5399,7 @@ func (x *AuthRoleListRequest) String() string {
 func (*AuthRoleListRequest) ProtoMessage() {}
 
 func (x *AuthRoleListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[76]
+	mi := &file_rpc_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5127,7 +5412,7 @@ func (x *AuthRoleListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRoleListRequest.ProtoReflect.Descriptor instead.
 func (*AuthRoleListRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{76}
+	return file_rpc_proto_rawDescGZIP(), []int{80}
 }
 
 type AuthRoleDeleteRequest struct {
@@ -5139,7 +5424,7 @@ type AuthRoleDeleteRequest struct {
 
 func (x *AuthRoleDeleteRequest) Reset() {
 	*x = AuthRoleDeleteRequest{}
-	mi := &file_rpc_proto_msgTypes[77]
+	mi := &file_rpc_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5151,7 +5436,7 @@ func (x *AuthRoleDeleteRequest) String() string {
 func (*AuthRoleDeleteRequest) ProtoMessage() {}
 
 func (x *AuthRoleDeleteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[77]
+	mi := &file_rpc_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5164,7 +5449,7 @@ func (x *AuthRoleDeleteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRoleDeleteRequest.ProtoReflect.Descriptor instead.
 func (*AuthRoleDeleteRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{77}
+	return file_rpc_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *AuthRoleDeleteRequest) GetRole() string {
@@ -5186,7 +5471,7 @@ type AuthRoleGrantPermissionRequest struct {
 
 func (x *AuthRoleGrantPermissionRequest) Reset() {
 	*x = AuthRoleGrantPermissionRequest{}
-	mi := &file_rpc_proto_msgTypes[78]
+	mi := &file_rpc_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5198,7 +5483,7 @@ func (x *AuthRoleGrantPermissionRequest) String() string {
 func (*AuthRoleGrantPermissionRequest) ProtoMessage() {}
 
 func (x *AuthRoleGrantPermissionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[78]
+	mi := &file_rpc_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5211,7 +5496,7 @@ func (x *AuthRoleGrantPermissionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRoleGrantPermissionRequest.ProtoReflect.Descriptor instead.
 func (*AuthRoleGrantPermissionRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{78}
+	return file_rpc_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *AuthRoleGrantPermissionRequest) GetName() string {
@@ -5239,7 +5524,7 @@ type AuthRoleRevokePermissionRequest struct {
 
 func (x *AuthRoleRevokePermissionRequest) Reset() {
 	*x = AuthRoleRevokePermissionRequest{}
-	mi := &file_rpc_proto_msgTypes[79]
+	mi := &file_rpc_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5251,7 +5536,7 @@ func (x *AuthRoleRevokePermissionRequest) String() string {
 func (*AuthRoleRevokePermissionRequest) ProtoMessage() {}
 
 func (x *AuthRoleRevokePermissionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[79]
+	mi := &file_rpc_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5264,7 +5549,7 @@ func (x *AuthRoleRevokePermissionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRoleRevokePermissionRequest.ProtoReflect.Descriptor instead.
 func (*AuthRoleRevokePermissionRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{79}
+	return file_rpc_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *AuthRoleRevokePermissionRequest) GetRole() string {
@@ -5297,7 +5582,7 @@ type AuthEnableResponse struct {
 
 func (x *AuthEnableResponse) Reset() {
 	*x = AuthEnableResponse{}
-	mi := &file_rpc_proto_msgTypes[80]
+	mi := &file_rpc_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5309,7 +5594,7 @@ func (x *AuthEnableResponse) String() string {
 func (*AuthEnableResponse) ProtoMessage() {}
 
 func (x *AuthEnableResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[80]
+	mi := &file_rpc_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5322,7 +5607,7 @@ func (x *AuthEnableResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthEnableResponse.ProtoReflect.Descriptor instead.
 func (*AuthEnableResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{80}
+	return file_rpc_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *AuthEnableResponse) GetHeader() *ResponseHeader {
@@ -5341,7 +5626,7 @@ type AuthDisableResponse struct {
 
 func (x *AuthDisableResponse) Reset() {
 	*x = AuthDisableResponse{}
-	mi := &file_rpc_proto_msgTypes[81]
+	mi := &file_rpc_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5353,7 +5638,7 @@ func (x *AuthDisableResponse) String() string {
 func (*AuthDisableResponse) ProtoMessage() {}
 
 func (x *AuthDisableResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[81]
+	mi := &file_rpc_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5366,7 +5651,7 @@ func (x *AuthDisableResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthDisableResponse.ProtoReflect.Descriptor instead.
 func (*AuthDisableResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{81}
+	return file_rpc_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *AuthDisableResponse) GetHeader() *ResponseHeader {
@@ -5388,7 +5673,7 @@ type AuthStatusResponse struct {
 
 func (x *AuthStatusResponse) Reset() {
 	*x = AuthStatusResponse{}
-	mi := &file_rpc_proto_msgTypes[82]
+	mi := &file_rpc_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5400,7 +5685,7 @@ func (x *AuthStatusResponse) String() string {
 func (*AuthStatusResponse) ProtoMessage() {}
 
 func (x *AuthStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[82]
+	mi := &file_rpc_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5413,7 +5698,7 @@ func (x *AuthStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthStatusResponse.ProtoReflect.Descriptor instead.
 func (*AuthStatusResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{82}
+	return file_rpc_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *AuthStatusResponse) GetHeader() *ResponseHeader {
@@ -5448,7 +5733,7 @@ type AuthenticateResponse struct {
 
 func (x *AuthenticateResponse) Reset() {
 	*x = AuthenticateResponse{}
-	mi := &file_rpc_proto_msgTypes[83]
+	mi := &file_rpc_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5460,7 +5745,7 @@ func (x *AuthenticateResponse) String() string {
 func (*AuthenticateResponse) ProtoMessage() {}
 
 func (x *AuthenticateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[83]
+	mi := &file_rpc_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5473,7 +5758,7 @@ func (x *AuthenticateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthenticateResponse.ProtoReflect.Descriptor instead.
 func (*AuthenticateResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{83}
+	return file_rpc_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *AuthenticateResponse) GetHeader() *ResponseHeader {
@@ -5499,7 +5784,7 @@ type AuthUserAddResponse struct {
 
 func (x *AuthUserAddResponse) Reset() {
 	*x = AuthUserAddResponse{}
-	mi := &file_rpc_proto_msgTypes[84]
+	mi := &file_rpc_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5511,7 +5796,7 @@ func (x *AuthUserAddResponse) String() string {
 func (*AuthUserAddResponse) ProtoMessage() {}
 
 func (x *AuthUserAddResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[84]
+	mi := &file_rpc_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5524,7 +5809,7 @@ func (x *AuthUserAddResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthUserAddResponse.ProtoReflect.Descriptor instead.
 func (*AuthUserAddResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{84}
+	return file_rpc_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *AuthUserAddResponse) GetHeader() *ResponseHeader {
@@ -5544,7 +5829,7 @@ type AuthUserGetResponse struct {
 
 func (x *AuthUserGetResponse) Reset() {
 	*x = AuthUserGetResponse{}
-	mi := &file_rpc_proto_msgTypes[85]
+	mi := &file_rpc_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5556,7 +5841,7 @@ func (x *AuthUserGetResponse) String() string {
 func (*AuthUserGetResponse) ProtoMessage() {}
 
 func (x *AuthUserGetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[85]
+	mi := &file_rpc_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5569,7 +5854,7 @@ func (x *AuthUserGetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthUserGetResponse.ProtoReflect.Descriptor instead.
 func (*AuthUserGetResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{85}
+	return file_rpc_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *AuthUserGetResponse) GetHeader() *ResponseHeader {
@@ -5595,7 +5880,7 @@ type AuthUserDeleteResponse struct {
 
 func (x *AuthUserDeleteResponse) Reset() {
 	*x = AuthUserDeleteResponse{}
-	mi := &file_rpc_proto_msgTypes[86]
+	mi := &file_rpc_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5607,7 +5892,7 @@ func (x *AuthUserDeleteResponse) String() string {
 func (*AuthUserDeleteResponse) ProtoMessage() {}
 
 func (x *AuthUserDeleteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[86]
+	mi := &file_rpc_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5620,7 +5905,7 @@ func (x *AuthUserDeleteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthUserDeleteResponse.ProtoReflect.Descriptor instead.
 func (*AuthUserDeleteResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{86}
+	return file_rpc_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *AuthUserDeleteResponse) GetHeader() *ResponseHeader {
@@ -5639,7 +5924,7 @@ type AuthUserChangePasswordResponse struct {
 
 func (x *AuthUserChangePasswordResponse) Reset() {
 	*x = AuthUserChangePasswordResponse{}
-	mi := &file_rpc_proto_msgTypes[87]
+	mi := &file_rpc_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5651,7 +5936,7 @@ func (x *AuthUserChangePasswordResponse) String() string {
 func (*AuthUserChangePasswordResponse) ProtoMessage() {}
 
 func (x *AuthUserChangePasswordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[87]
+	mi := &file_rpc_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5664,7 +5949,7 @@ func (x *AuthUserChangePasswordResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthUserChangePasswordResponse.ProtoReflect.Descriptor instead.
 func (*AuthUserChangePasswordResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{87}
+	return file_rpc_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *AuthUserChangePasswordResponse) GetHeader() *ResponseHeader {
@@ -5683,7 +5968,7 @@ type AuthUserGrantRoleResponse struct {
 
 func (x *AuthUserGrantRoleResponse) Reset() {
 	*x = AuthUserGrantRoleResponse{}
-	mi := &file_rpc_proto_msgTypes[88]
+	mi := &file_rpc_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5695,7 +5980,7 @@ func (x *AuthUserGrantRoleResponse) String() string {
 func (*AuthUserGrantRoleResponse) ProtoMessage() {}
 
 func (x *AuthUserGrantRoleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[88]
+	mi := &file_rpc_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5708,7 +5993,7 @@ func (x *AuthUserGrantRoleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthUserGrantRoleResponse.ProtoReflect.Descriptor instead.
 func (*AuthUserGrantRoleResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{88}
+	return file_rpc_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *AuthUserGrantRoleResponse) GetHeader() *ResponseHeader {
@@ -5727,7 +6012,7 @@ type AuthUserRevokeRoleResponse struct {
 
 func (x *AuthUserRevokeRoleResponse) Reset() {
 	*x = AuthUserRevokeRoleResponse{}
-	mi := &file_rpc_proto_msgTypes[89]
+	mi := &file_rpc_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5739,7 +6024,7 @@ func (x *AuthUserRevokeRoleResponse) String() string {
 func (*AuthUserRevokeRoleResponse) ProtoMessage() {}
 
 func (x *AuthUserRevokeRoleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[89]
+	mi := &file_rpc_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5752,7 +6037,7 @@ func (x *AuthUserRevokeRoleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthUserRevokeRoleResponse.ProtoReflect.Descriptor instead.
 func (*AuthUserRevokeRoleResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{89}
+	return file_rpc_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *AuthUserRevokeRoleResponse) GetHeader() *ResponseHeader {
@@ -5771,7 +6056,7 @@ type AuthRoleAddResponse struct {
 
 func (x *AuthRoleAddResponse) Reset() {
 	*x = AuthRoleAddResponse{}
-	mi := &file_rpc_proto_msgTypes[90]
+	mi := &file_rpc_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5783,7 +6068,7 @@ func (x *AuthRoleAddResponse) String() string {
 func (*AuthRoleAddResponse) ProtoMessage() {}
 
 func (x *AuthRoleAddResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[90]
+	mi := &file_rpc_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5796,7 +6081,7 @@ func (x *AuthRoleAddResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRoleAddResponse.ProtoReflect.Descriptor instead.
 func (*AuthRoleAddResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{90}
+	return file_rpc_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *AuthRoleAddResponse) GetHeader() *ResponseHeader {
@@ -5816,7 +6101,7 @@ type AuthRoleGetResponse struct {
 
 func (x *AuthRoleGetResponse) Reset() {
 	*x = AuthRoleGetResponse{}
-	mi := &file_rpc_proto_msgTypes[91]
+	mi := &file_rpc_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5828,7 +6113,7 @@ func (x *AuthRoleGetResponse) String() string {
 func (*AuthRoleGetResponse) ProtoMessage() {}
 
 func (x *AuthRoleGetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[91]
+	mi := &file_rpc_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5841,7 +6126,7 @@ func (x *AuthRoleGetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRoleGetResponse.ProtoReflect.Descriptor instead.
 func (*AuthRoleGetResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{91}
+	return file_rpc_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *AuthRoleGetResponse) GetHeader() *ResponseHeader {
@@ -5868,7 +6153,7 @@ type AuthRoleListResponse struct {
 
 func (x *AuthRoleListResponse) Reset() {
 	*x = AuthRoleListResponse{}
-	mi := &file_rpc_proto_msgTypes[92]
+	mi := &file_rpc_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5880,7 +6165,7 @@ func (x *AuthRoleListResponse) String() string {
 func (*AuthRoleListResponse) ProtoMessage() {}
 
 func (x *AuthRoleListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[92]
+	mi := &file_rpc_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5893,7 +6178,7 @@ func (x *AuthRoleListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRoleListResponse.ProtoReflect.Descriptor instead.
 func (*AuthRoleListResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{92}
+	return file_rpc_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *AuthRoleListResponse) GetHeader() *ResponseHeader {
@@ -5920,7 +6205,7 @@ type AuthUserListResponse struct {
 
 func (x *AuthUserListResponse) Reset() {
 	*x = AuthUserListResponse{}
-	mi := &file_rpc_proto_msgTypes[93]
+	mi := &file_rpc_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5932,7 +6217,7 @@ func (x *AuthUserListResponse) String() string {
 func (*AuthUserListResponse) ProtoMessage() {}
 
 func (x *AuthUserListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[93]
+	mi := &file_rpc_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5945,7 +6230,7 @@ func (x *AuthUserListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthUserListResponse.ProtoReflect.Descriptor instead.
 func (*AuthUserListResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{93}
+	return file_rpc_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *AuthUserListResponse) GetHeader() *ResponseHeader {
@@ -5971,7 +6256,7 @@ type AuthRoleDeleteResponse struct {
 
 func (x *AuthRoleDeleteResponse) Reset() {
 	*x = AuthRoleDeleteResponse{}
-	mi := &file_rpc_proto_msgTypes[94]
+	mi := &file_rpc_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5983,7 +6268,7 @@ func (x *AuthRoleDeleteResponse) String() string {
 func (*AuthRoleDeleteResponse) ProtoMessage() {}
 
 func (x *AuthRoleDeleteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[94]
+	mi := &file_rpc_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5996,7 +6281,7 @@ func (x *AuthRoleDeleteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRoleDeleteResponse.ProtoReflect.Descriptor instead.
 func (*AuthRoleDeleteResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{94}
+	return file_rpc_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *AuthRoleDeleteResponse) GetHeader() *ResponseHeader {
@@ -6015,7 +6300,7 @@ type AuthRoleGrantPermissionResponse struct {
 
 func (x *AuthRoleGrantPermissionResponse) Reset() {
 	*x = AuthRoleGrantPermissionResponse{}
-	mi := &file_rpc_proto_msgTypes[95]
+	mi := &file_rpc_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6027,7 +6312,7 @@ func (x *AuthRoleGrantPermissionResponse) String() string {
 func (*AuthRoleGrantPermissionResponse) ProtoMessage() {}
 
 func (x *AuthRoleGrantPermissionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[95]
+	mi := &file_rpc_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6040,7 +6325,7 @@ func (x *AuthRoleGrantPermissionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRoleGrantPermissionResponse.ProtoReflect.Descriptor instead.
 func (*AuthRoleGrantPermissionResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{95}
+	return file_rpc_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *AuthRoleGrantPermissionResponse) GetHeader() *ResponseHeader {
@@ -6059,7 +6344,7 @@ type AuthRoleRevokePermissionResponse struct {
 
 func (x *AuthRoleRevokePermissionResponse) Reset() {
 	*x = AuthRoleRevokePermissionResponse{}
-	mi := &file_rpc_proto_msgTypes[96]
+	mi := &file_rpc_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6071,7 +6356,7 @@ func (x *AuthRoleRevokePermissionResponse) String() string {
 func (*AuthRoleRevokePermissionResponse) ProtoMessage() {}
 
 func (x *AuthRoleRevokePermissionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[96]
+	mi := &file_rpc_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6084,7 +6369,7 @@ func (x *AuthRoleRevokePermissionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRoleRevokePermissionResponse.ProtoReflect.Descriptor instead.
 func (*AuthRoleRevokePermissionResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{96}
+	return file_rpc_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *AuthRoleRevokePermissionResponse) GetHeader() *ResponseHeader {
@@ -6115,7 +6400,7 @@ type RangeStreamResponse struct {
 
 func (x *RangeStreamResponse) Reset() {
 	*x = RangeStreamResponse{}
-	mi := &file_rpc_proto_msgTypes[97]
+	mi := &file_rpc_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6127,7 +6412,7 @@ func (x *RangeStreamResponse) String() string {
 func (*RangeStreamResponse) ProtoMessage() {}
 
 func (x *RangeStreamResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_proto_msgTypes[97]
+	mi := &file_rpc_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6140,7 +6425,7 @@ func (x *RangeStreamResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RangeStreamResponse.ProtoReflect.Descriptor instead.
 func (*RangeStreamResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_proto_rawDescGZIP(), []int{97}
+	return file_rpc_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *RangeStreamResponse) GetRangeResponse() *RangeResponse {
@@ -6357,7 +6642,29 @@ const file_rpc_proto_rawDesc = "" +
 	"\x02ID\x18\x01 \x01(\x03R\x02ID:\a\x82\xb5\x18\x033.3\"\x87\x01\n" +
 	"\x13LeaseLeasesResponse\x124\n" +
 	"\x06header\x18\x01 \x01(\v2\x1c.etcdserverpb.ResponseHeaderR\x06header\x121\n" +
-	"\x06leases\x18\x02 \x03(\v2\x19.etcdserverpb.LeaseStatusR\x06leases:\a\x82\xb5\x18\x033.3\"\x98\x01\n" +
+	"\x06leases\x18\x02 \x03(\v2\x19.etcdserverpb.LeaseStatusR\x06leases:\a\x82\xb5\x18\x033.3\"z\n" +
+	"\x1bLeaseTimeToLiveBatchRequest\x12\x10\n" +
+	"\x03IDs\x18\x01 \x03(\x03R\x03IDs\x12 \n" +
+	"\vcriticalTTL\x18\x02 \x01(\x03R\vcriticalTTL\x12\x1e\n" +
+	"\n" +
+	"warningTTL\x18\x03 \x01(\x03R\n" +
+	"warningTTL:\a\x82\xb5\x18\x033.8\"\x91\x01\n" +
+	"\x0eLeaseTTLStatus\x12\x0e\n" +
+	"\x02ID\x18\x01 \x01(\x03R\x02ID\x12\x10\n" +
+	"\x03TTL\x18\x02 \x01(\x03R\x03TTL\x12\x1e\n" +
+	"\n" +
+	"grantedTTL\x18\x03 \x01(\x03R\n" +
+	"grantedTTL\x12\x12\n" +
+	"\x04keys\x18\x04 \x01(\x03R\x04keys\x12 \n" +
+	"\vexpiryGroup\x18\x05 \x01(\tR\vexpiryGroup:\a\x82\xb5\x18\x033.8\"T\n" +
+	"\rLeaseTTLGroup\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05count\x18\x02 \x01(\x03R\x05count\x12\x10\n" +
+	"\x03IDs\x18\x03 \x03(\x03R\x03IDs:\a\x82\xb5\x18\x033.8\"\xc8\x01\n" +
+	"\x1cLeaseTimeToLiveBatchResponse\x124\n" +
+	"\x06header\x18\x01 \x01(\v2\x1c.etcdserverpb.ResponseHeaderR\x06header\x124\n" +
+	"\x06leases\x18\x02 \x03(\v2\x1c.etcdserverpb.LeaseTTLStatusR\x06leases\x123\n" +
+	"\x06groups\x18\x03 \x03(\v2\x1b.etcdserverpb.LeaseTTLGroupR\x06groups:\a\x82\xb5\x18\x033.8\"\x98\x01\n" +
 	"\x06Member\x12\x0e\n" +
 	"\x02ID\x18\x01 \x01(\x04R\x02ID\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
@@ -6546,14 +6853,15 @@ const file_rpc_proto_rawDesc = "" +
 	"/v3/kv/txn\x12j\n" +
 	"\aCompact\x12\x1f.etcdserverpb.CompactionRequest\x1a .etcdserverpb.CompactionResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v3/kv/compaction2c\n" +
 	"\x05Watch\x12Z\n" +
-	"\x05Watch\x12\x1a.etcdserverpb.WatchRequest\x1a\x1b.etcdserverpb.WatchResponse\"\x14\x82\xd3\xe4\x93\x02\x0e:\x01*\"\t/v3/watch(\x010\x012\xad\x05\n" +
+	"\x05Watch\x12\x1a.etcdserverpb.WatchRequest\x1a\x1b.etcdserverpb.WatchResponse\"\x14\x82\xd3\xe4\x93\x02\x0e:\x01*\"\t/v3/watch(\x010\x012\xc4\x06\n" +
 	"\x05Lease\x12k\n" +
 	"\n" +
 	"LeaseGrant\x12\x1f.etcdserverpb.LeaseGrantRequest\x1a .etcdserverpb.LeaseGrantResponse\"\x1a\x82\xd3\xe4\x93\x02\x14:\x01*\"\x0f/v3/lease/grant\x12\x89\x01\n" +
 	"\vLeaseRevoke\x12 .etcdserverpb.LeaseRevokeRequest\x1a!.etcdserverpb.LeaseRevokeResponse\"5\x82\xd3\xe4\x93\x02/:\x01*Z\x18:\x01*\"\x13/v3/kv/lease/revoke\"\x10/v3/lease/revoke\x12\x7f\n" +
 	"\x0eLeaseKeepAlive\x12#.etcdserverpb.LeaseKeepAliveRequest\x1a$.etcdserverpb.LeaseKeepAliveResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/v3/lease/keepalive(\x010\x01\x12\x9d\x01\n" +
 	"\x0fLeaseTimeToLive\x12$.etcdserverpb.LeaseTimeToLiveRequest\x1a%.etcdserverpb.LeaseTimeToLiveResponse\"=\x82\xd3\xe4\x93\x027:\x01*Z\x1c:\x01*\"\x17/v3/kv/lease/timetolive\"\x14/v3/lease/timetolive\x12\x89\x01\n" +
-	"\vLeaseLeases\x12 .etcdserverpb.LeaseLeasesRequest\x1a!.etcdserverpb.LeaseLeasesResponse\"5\x82\xd3\xe4\x93\x02/:\x01*Z\x18:\x01*\"\x13/v3/kv/lease/leases\"\x10/v3/lease/leases2\xea\x04\n" +
+	"\vLeaseLeases\x12 .etcdserverpb.LeaseLeasesRequest\x1a!.etcdserverpb.LeaseLeasesResponse\"5\x82\xd3\xe4\x93\x02/:\x01*Z\x18:\x01*\"\x13/v3/kv/lease/leases\"\x10/v3/lease/leases\x12\x94\x01\n" +
+	"\x14LeaseTimeToLiveBatch\x12).etcdserverpb.LeaseTimeToLiveBatchRequest\x1a*.etcdserverpb.LeaseTimeToLiveBatchResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v3/lease/timetolive/batch2\xea\x04\n" +
 	"\aCluster\x12o\n" +
 	"\tMemberAdd\x12\x1e.etcdserverpb.MemberAddRequest\x1a\x1f.etcdserverpb.MemberAddResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v3/cluster/member/add\x12{\n" +
 	"\fMemberRemove\x12!.etcdserverpb.MemberRemoveRequest\x1a\".etcdserverpb.MemberRemoveResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v3/cluster/member/remove\x12{\n" +
@@ -6613,7 +6921,7 @@ func file_rpc_proto_rawDescGZIP() []byte {
 }
 
 var file_rpc_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_rpc_proto_msgTypes = make([]protoimpl.MessageInfo, 98)
+var file_rpc_proto_msgTypes = make([]protoimpl.MessageInfo, 102)
 var file_rpc_proto_goTypes = []any{
 	(AlarmType)(0),                           // 0: etcdserverpb.AlarmType
 	(RangeRequest_SortOrder)(0),              // 1: etcdserverpb.RangeRequest.SortOrder
@@ -6662,79 +6970,83 @@ var file_rpc_proto_goTypes = []any{
 	(*LeaseLeasesRequest)(nil),               // 44: etcdserverpb.LeaseLeasesRequest
 	(*LeaseStatus)(nil),                      // 45: etcdserverpb.LeaseStatus
 	(*LeaseLeasesResponse)(nil),              // 46: etcdserverpb.LeaseLeasesResponse
-	(*Member)(nil),                           // 47: etcdserverpb.Member
-	(*MemberAddRequest)(nil),                 // 48: etcdserverpb.MemberAddRequest
-	(*MemberAddResponse)(nil),                // 49: etcdserverpb.MemberAddResponse
-	(*MemberRemoveRequest)(nil),              // 50: etcdserverpb.MemberRemoveRequest
-	(*MemberRemoveResponse)(nil),             // 51: etcdserverpb.MemberRemoveResponse
-	(*MemberUpdateRequest)(nil),              // 52: etcdserverpb.MemberUpdateRequest
-	(*MemberUpdateResponse)(nil),             // 53: etcdserverpb.MemberUpdateResponse
-	(*MemberListRequest)(nil),                // 54: etcdserverpb.MemberListRequest
-	(*MemberListResponse)(nil),               // 55: etcdserverpb.MemberListResponse
-	(*MemberPromoteRequest)(nil),             // 56: etcdserverpb.MemberPromoteRequest
-	(*MemberPromoteResponse)(nil),            // 57: etcdserverpb.MemberPromoteResponse
-	(*DefragmentRequest)(nil),                // 58: etcdserverpb.DefragmentRequest
-	(*DefragmentResponse)(nil),               // 59: etcdserverpb.DefragmentResponse
-	(*MoveLeaderRequest)(nil),                // 60: etcdserverpb.MoveLeaderRequest
-	(*MoveLeaderResponse)(nil),               // 61: etcdserverpb.MoveLeaderResponse
-	(*AlarmRequest)(nil),                     // 62: etcdserverpb.AlarmRequest
-	(*AlarmMember)(nil),                      // 63: etcdserverpb.AlarmMember
-	(*AlarmResponse)(nil),                    // 64: etcdserverpb.AlarmResponse
-	(*DowngradeRequest)(nil),                 // 65: etcdserverpb.DowngradeRequest
-	(*DowngradeResponse)(nil),                // 66: etcdserverpb.DowngradeResponse
-	(*DowngradeVersionTestRequest)(nil),      // 67: etcdserverpb.DowngradeVersionTestRequest
-	(*StatusRequest)(nil),                    // 68: etcdserverpb.StatusRequest
-	(*StatusResponse)(nil),                   // 69: etcdserverpb.StatusResponse
-	(*DowngradeInfo)(nil),                    // 70: etcdserverpb.DowngradeInfo
-	(*AuthEnableRequest)(nil),                // 71: etcdserverpb.AuthEnableRequest
-	(*AuthDisableRequest)(nil),               // 72: etcdserverpb.AuthDisableRequest
-	(*AuthStatusRequest)(nil),                // 73: etcdserverpb.AuthStatusRequest
-	(*AuthenticateRequest)(nil),              // 74: etcdserverpb.AuthenticateRequest
-	(*AuthUserAddRequest)(nil),               // 75: etcdserverpb.AuthUserAddRequest
-	(*AuthUserGetRequest)(nil),               // 76: etcdserverpb.AuthUserGetRequest
-	(*AuthUserDeleteRequest)(nil),            // 77: etcdserverpb.AuthUserDeleteRequest
-	(*AuthUserChangePasswordRequest)(nil),    // 78: etcdserverpb.AuthUserChangePasswordRequest
-	(*AuthUserGrantRoleRequest)(nil),         // 79: etcdserverpb.AuthUserGrantRoleRequest
-	(*AuthUserRevokeRoleRequest)(nil),        // 80: etcdserverpb.AuthUserRevokeRoleRequest
-	(*AuthRoleAddRequest)(nil),               // 81: etcdserverpb.AuthRoleAddRequest
-	(*AuthRoleGetRequest)(nil),               // 82: etcdserverpb.AuthRoleGetRequest
-	(*AuthUserListRequest)(nil),              // 83: etcdserverpb.AuthUserListRequest
-	(*AuthRoleListRequest)(nil),              // 84: etcdserverpb.AuthRoleListRequest
-	(*AuthRoleDeleteRequest)(nil),            // 85: etcdserverpb.AuthRoleDeleteRequest
-	(*AuthRoleGrantPermissionRequest)(nil),   // 86: etcdserverpb.AuthRoleGrantPermissionRequest
-	(*AuthRoleRevokePermissionRequest)(nil),  // 87: etcdserverpb.AuthRoleRevokePermissionRequest
-	(*AuthEnableResponse)(nil),               // 88: etcdserverpb.AuthEnableResponse
-	(*AuthDisableResponse)(nil),              // 89: etcdserverpb.AuthDisableResponse
-	(*AuthStatusResponse)(nil),               // 90: etcdserverpb.AuthStatusResponse
-	(*AuthenticateResponse)(nil),             // 91: etcdserverpb.AuthenticateResponse
-	(*AuthUserAddResponse)(nil),              // 92: etcdserverpb.AuthUserAddResponse
-	(*AuthUserGetResponse)(nil),              // 93: etcdserverpb.AuthUserGetResponse
-	(*AuthUserDeleteResponse)(nil),           // 94: etcdserverpb.AuthUserDeleteResponse
-	(*AuthUserChangePasswordResponse)(nil),   // 95: etcdserverpb.AuthUserChangePasswordResponse
-	(*AuthUserGrantRoleResponse)(nil),        // 96: etcdserverpb.AuthUserGrantRoleResponse
-	(*AuthUserRevokeRoleResponse)(nil),       // 97: etcdserverpb.AuthUserRevokeRoleResponse
-	(*AuthRoleAddResponse)(nil),              // 98: etcdserverpb.AuthRoleAddResponse
-	(*AuthRoleGetResponse)(nil),              // 99: etcdserverpb.AuthRoleGetResponse
-	(*AuthRoleListResponse)(nil),             // 100: etcdserverpb.AuthRoleListResponse
-	(*AuthUserListResponse)(nil),             // 101: etcdserverpb.AuthUserListResponse
-	(*AuthRoleDeleteResponse)(nil),           // 102: etcdserverpb.AuthRoleDeleteResponse
-	(*AuthRoleGrantPermissionResponse)(nil),  // 103: etcdserverpb.AuthRoleGrantPermissionResponse
-	(*AuthRoleRevokePermissionResponse)(nil), // 104: etcdserverpb.AuthRoleRevokePermissionResponse
-	(*RangeStreamResponse)(nil),              // 105: etcdserverpb.RangeStreamResponse
-	(*mvccpb.KeyValue)(nil),                  // 106: mvccpb.KeyValue
-	(*mvccpb.Event)(nil),                     // 107: mvccpb.Event
-	(*authpb.UserAddOptions)(nil),            // 108: authpb.UserAddOptions
-	(*authpb.Permission)(nil),                // 109: authpb.Permission
+	(*LeaseTimeToLiveBatchRequest)(nil),      // 47: etcdserverpb.LeaseTimeToLiveBatchRequest
+	(*LeaseTTLStatus)(nil),                   // 48: etcdserverpb.LeaseTTLStatus
+	(*LeaseTTLGroup)(nil),                    // 49: etcdserverpb.LeaseTTLGroup
+	(*LeaseTimeToLiveBatchResponse)(nil),     // 50: etcdserverpb.LeaseTimeToLiveBatchResponse
+	(*Member)(nil),                           // 51: etcdserverpb.Member
+	(*MemberAddRequest)(nil),                 // 52: etcdserverpb.MemberAddRequest
+	(*MemberAddResponse)(nil),                // 53: etcdserverpb.MemberAddResponse
+	(*MemberRemoveRequest)(nil),              // 54: etcdserverpb.MemberRemoveRequest
+	(*MemberRemoveResponse)(nil),             // 55: etcdserverpb.MemberRemoveResponse
+	(*MemberUpdateRequest)(nil),              // 56: etcdserverpb.MemberUpdateRequest
+	(*MemberUpdateResponse)(nil),             // 57: etcdserverpb.MemberUpdateResponse
+	(*MemberListRequest)(nil),                // 58: etcdserverpb.MemberListRequest
+	(*MemberListResponse)(nil),               // 59: etcdserverpb.MemberListResponse
+	(*MemberPromoteRequest)(nil),             // 60: etcdserverpb.MemberPromoteRequest
+	(*MemberPromoteResponse)(nil),            // 61: etcdserverpb.MemberPromoteResponse
+	(*DefragmentRequest)(nil),                // 62: etcdserverpb.DefragmentRequest
+	(*DefragmentResponse)(nil),               // 63: etcdserverpb.DefragmentResponse
+	(*MoveLeaderRequest)(nil),                // 64: etcdserverpb.MoveLeaderRequest
+	(*MoveLeaderResponse)(nil),               // 65: etcdserverpb.MoveLeaderResponse
+	(*AlarmRequest)(nil),                     // 66: etcdserverpb.AlarmRequest
+	(*AlarmMember)(nil),                      // 67: etcdserverpb.AlarmMember
+	(*AlarmResponse)(nil),                    // 68: etcdserverpb.AlarmResponse
+	(*DowngradeRequest)(nil),                 // 69: etcdserverpb.DowngradeRequest
+	(*DowngradeResponse)(nil),                // 70: etcdserverpb.DowngradeResponse
+	(*DowngradeVersionTestRequest)(nil),      // 71: etcdserverpb.DowngradeVersionTestRequest
+	(*StatusRequest)(nil),                    // 72: etcdserverpb.StatusRequest
+	(*StatusResponse)(nil),                   // 73: etcdserverpb.StatusResponse
+	(*DowngradeInfo)(nil),                    // 74: etcdserverpb.DowngradeInfo
+	(*AuthEnableRequest)(nil),                // 75: etcdserverpb.AuthEnableRequest
+	(*AuthDisableRequest)(nil),               // 76: etcdserverpb.AuthDisableRequest
+	(*AuthStatusRequest)(nil),                // 77: etcdserverpb.AuthStatusRequest
+	(*AuthenticateRequest)(nil),              // 78: etcdserverpb.AuthenticateRequest
+	(*AuthUserAddRequest)(nil),               // 79: etcdserverpb.AuthUserAddRequest
+	(*AuthUserGetRequest)(nil),               // 80: etcdserverpb.AuthUserGetRequest
+	(*AuthUserDeleteRequest)(nil),            // 81: etcdserverpb.AuthUserDeleteRequest
+	(*AuthUserChangePasswordRequest)(nil),    // 82: etcdserverpb.AuthUserChangePasswordRequest
+	(*AuthUserGrantRoleRequest)(nil),         // 83: etcdserverpb.AuthUserGrantRoleRequest
+	(*AuthUserRevokeRoleRequest)(nil),        // 84: etcdserverpb.AuthUserRevokeRoleRequest
+	(*AuthRoleAddRequest)(nil),               // 85: etcdserverpb.AuthRoleAddRequest
+	(*AuthRoleGetRequest)(nil),               // 86: etcdserverpb.AuthRoleGetRequest
+	(*AuthUserListRequest)(nil),              // 87: etcdserverpb.AuthUserListRequest
+	(*AuthRoleListRequest)(nil),              // 88: etcdserverpb.AuthRoleListRequest
+	(*AuthRoleDeleteRequest)(nil),            // 89: etcdserverpb.AuthRoleDeleteRequest
+	(*AuthRoleGrantPermissionRequest)(nil),   // 90: etcdserverpb.AuthRoleGrantPermissionRequest
+	(*AuthRoleRevokePermissionRequest)(nil),  // 91: etcdserverpb.AuthRoleRevokePermissionRequest
+	(*AuthEnableResponse)(nil),               // 92: etcdserverpb.AuthEnableResponse
+	(*AuthDisableResponse)(nil),              // 93: etcdserverpb.AuthDisableResponse
+	(*AuthStatusResponse)(nil),               // 94: etcdserverpb.AuthStatusResponse
+	(*AuthenticateResponse)(nil),             // 95: etcdserverpb.AuthenticateResponse
+	(*AuthUserAddResponse)(nil),              // 96: etcdserverpb.AuthUserAddResponse
+	(*AuthUserGetResponse)(nil),              // 97: etcdserverpb.AuthUserGetResponse
+	(*AuthUserDeleteResponse)(nil),           // 98: etcdserverpb.AuthUserDeleteResponse
+	(*AuthUserChangePasswordResponse)(nil),   // 99: etcdserverpb.AuthUserChangePasswordResponse
+	(*AuthUserGrantRoleResponse)(nil),        // 100: etcdserverpb.AuthUserGrantRoleResponse
+	(*AuthUserRevokeRoleResponse)(nil),       // 101: etcdserverpb.AuthUserRevokeRoleResponse
+	(*AuthRoleAddResponse)(nil),              // 102: etcdserverpb.AuthRoleAddResponse
+	(*AuthRoleGetResponse)(nil),              // 103: etcdserverpb.AuthRoleGetResponse
+	(*AuthRoleListResponse)(nil),             // 104: etcdserverpb.AuthRoleListResponse
+	(*AuthUserListResponse)(nil),             // 105: etcdserverpb.AuthUserListResponse
+	(*AuthRoleDeleteResponse)(nil),           // 106: etcdserverpb.AuthRoleDeleteResponse
+	(*AuthRoleGrantPermissionResponse)(nil),  // 107: etcdserverpb.AuthRoleGrantPermissionResponse
+	(*AuthRoleRevokePermissionResponse)(nil), // 108: etcdserverpb.AuthRoleRevokePermissionResponse
+	(*RangeStreamResponse)(nil),              // 109: etcdserverpb.RangeStreamResponse
+	(*mvccpb.KeyValue)(nil),                  // 110: mvccpb.KeyValue
+	(*mvccpb.Event)(nil),                     // 111: mvccpb.Event
+	(*authpb.UserAddOptions)(nil),            // 112: authpb.UserAddOptions
+	(*authpb.Permission)(nil),                // 113: authpb.Permission
 }
 var file_rpc_proto_depIdxs = []int32{
 	1,   // 0: etcdserverpb.RangeRequest.sort_order:type_name -> etcdserverpb.RangeRequest.SortOrder
 	2,   // 1: etcdserverpb.RangeRequest.sort_target:type_name -> etcdserverpb.RangeRequest.SortTarget
 	8,   // 2: etcdserverpb.RangeResponse.header:type_name -> etcdserverpb.ResponseHeader
-	106, // 3: etcdserverpb.RangeResponse.kvs:type_name -> mvccpb.KeyValue
+	110, // 3: etcdserverpb.RangeResponse.kvs:type_name -> mvccpb.KeyValue
 	8,   // 4: etcdserverpb.PutResponse.header:type_name -> etcdserverpb.ResponseHeader
-	106, // 5: etcdserverpb.PutResponse.prev_kv:type_name -> mvccpb.KeyValue
+	110, // 5: etcdserverpb.PutResponse.prev_kv:type_name -> mvccpb.KeyValue
 	8,   // 6: etcdserverpb.DeleteRangeResponse.header:type_name -> etcdserverpb.ResponseHeader
-	106, // 7: etcdserverpb.DeleteRangeResponse.prev_kvs:type_name -> mvccpb.KeyValue
+	110, // 7: etcdserverpb.DeleteRangeResponse.prev_kvs:type_name -> mvccpb.KeyValue
 	9,   // 8: etcdserverpb.RequestOp.request_range:type_name -> etcdserverpb.RangeRequest
 	11,  // 9: etcdserverpb.RequestOp.request_put:type_name -> etcdserverpb.PutRequest
 	13,  // 10: etcdserverpb.RequestOp.request_delete_range:type_name -> etcdserverpb.DeleteRangeRequest
@@ -6759,7 +7071,7 @@ var file_rpc_proto_depIdxs = []int32{
 	31,  // 29: etcdserverpb.WatchRequest.progress_request:type_name -> etcdserverpb.WatchProgressRequest
 	5,   // 30: etcdserverpb.WatchCreateRequest.filters:type_name -> etcdserverpb.WatchCreateRequest.FilterType
 	8,   // 31: etcdserverpb.WatchResponse.header:type_name -> etcdserverpb.ResponseHeader
-	107, // 32: etcdserverpb.WatchResponse.events:type_name -> mvccpb.Event
+	111, // 32: etcdserverpb.WatchResponse.events:type_name -> mvccpb.Event
 	8,   // 33: etcdserverpb.LeaseGrantResponse.header:type_name -> etcdserverpb.ResponseHeader
 	8,   // 34: etcdserverpb.LeaseRevokeResponse.header:type_name -> etcdserverpb.ResponseHeader
 	37,  // 35: etcdserverpb.LeaseCheckpointRequest.checkpoints:type_name -> etcdserverpb.LeaseCheckpoint
@@ -6768,138 +7080,143 @@ var file_rpc_proto_depIdxs = []int32{
 	8,   // 38: etcdserverpb.LeaseTimeToLiveResponse.header:type_name -> etcdserverpb.ResponseHeader
 	8,   // 39: etcdserverpb.LeaseLeasesResponse.header:type_name -> etcdserverpb.ResponseHeader
 	45,  // 40: etcdserverpb.LeaseLeasesResponse.leases:type_name -> etcdserverpb.LeaseStatus
-	8,   // 41: etcdserverpb.MemberAddResponse.header:type_name -> etcdserverpb.ResponseHeader
-	47,  // 42: etcdserverpb.MemberAddResponse.member:type_name -> etcdserverpb.Member
-	47,  // 43: etcdserverpb.MemberAddResponse.members:type_name -> etcdserverpb.Member
-	8,   // 44: etcdserverpb.MemberRemoveResponse.header:type_name -> etcdserverpb.ResponseHeader
-	47,  // 45: etcdserverpb.MemberRemoveResponse.members:type_name -> etcdserverpb.Member
-	8,   // 46: etcdserverpb.MemberUpdateResponse.header:type_name -> etcdserverpb.ResponseHeader
-	47,  // 47: etcdserverpb.MemberUpdateResponse.members:type_name -> etcdserverpb.Member
-	8,   // 48: etcdserverpb.MemberListResponse.header:type_name -> etcdserverpb.ResponseHeader
-	47,  // 49: etcdserverpb.MemberListResponse.members:type_name -> etcdserverpb.Member
-	8,   // 50: etcdserverpb.MemberPromoteResponse.header:type_name -> etcdserverpb.ResponseHeader
-	47,  // 51: etcdserverpb.MemberPromoteResponse.members:type_name -> etcdserverpb.Member
-	8,   // 52: etcdserverpb.DefragmentResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 53: etcdserverpb.MoveLeaderResponse.header:type_name -> etcdserverpb.ResponseHeader
-	6,   // 54: etcdserverpb.AlarmRequest.action:type_name -> etcdserverpb.AlarmRequest.AlarmAction
-	0,   // 55: etcdserverpb.AlarmRequest.alarm:type_name -> etcdserverpb.AlarmType
-	0,   // 56: etcdserverpb.AlarmMember.alarm:type_name -> etcdserverpb.AlarmType
-	8,   // 57: etcdserverpb.AlarmResponse.header:type_name -> etcdserverpb.ResponseHeader
-	63,  // 58: etcdserverpb.AlarmResponse.alarms:type_name -> etcdserverpb.AlarmMember
-	7,   // 59: etcdserverpb.DowngradeRequest.action:type_name -> etcdserverpb.DowngradeRequest.DowngradeAction
-	8,   // 60: etcdserverpb.DowngradeResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 61: etcdserverpb.StatusResponse.header:type_name -> etcdserverpb.ResponseHeader
-	70,  // 62: etcdserverpb.StatusResponse.downgradeInfo:type_name -> etcdserverpb.DowngradeInfo
-	108, // 63: etcdserverpb.AuthUserAddRequest.options:type_name -> authpb.UserAddOptions
-	109, // 64: etcdserverpb.AuthRoleGrantPermissionRequest.perm:type_name -> authpb.Permission
-	8,   // 65: etcdserverpb.AuthEnableResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 66: etcdserverpb.AuthDisableResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 67: etcdserverpb.AuthStatusResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 68: etcdserverpb.AuthenticateResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 69: etcdserverpb.AuthUserAddResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 70: etcdserverpb.AuthUserGetResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 71: etcdserverpb.AuthUserDeleteResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 72: etcdserverpb.AuthUserChangePasswordResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 73: etcdserverpb.AuthUserGrantRoleResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 74: etcdserverpb.AuthUserRevokeRoleResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 75: etcdserverpb.AuthRoleAddResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 76: etcdserverpb.AuthRoleGetResponse.header:type_name -> etcdserverpb.ResponseHeader
-	109, // 77: etcdserverpb.AuthRoleGetResponse.perm:type_name -> authpb.Permission
-	8,   // 78: etcdserverpb.AuthRoleListResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 79: etcdserverpb.AuthUserListResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 80: etcdserverpb.AuthRoleDeleteResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 81: etcdserverpb.AuthRoleGrantPermissionResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 82: etcdserverpb.AuthRoleRevokePermissionResponse.header:type_name -> etcdserverpb.ResponseHeader
-	10,  // 83: etcdserverpb.RangeStreamResponse.range_response:type_name -> etcdserverpb.RangeResponse
-	9,   // 84: etcdserverpb.KV.Range:input_type -> etcdserverpb.RangeRequest
-	9,   // 85: etcdserverpb.KV.RangeStream:input_type -> etcdserverpb.RangeRequest
-	11,  // 86: etcdserverpb.KV.Put:input_type -> etcdserverpb.PutRequest
-	13,  // 87: etcdserverpb.KV.DeleteRange:input_type -> etcdserverpb.DeleteRangeRequest
-	18,  // 88: etcdserverpb.KV.Txn:input_type -> etcdserverpb.TxnRequest
-	20,  // 89: etcdserverpb.KV.Compact:input_type -> etcdserverpb.CompactionRequest
-	28,  // 90: etcdserverpb.Watch.Watch:input_type -> etcdserverpb.WatchRequest
-	33,  // 91: etcdserverpb.Lease.LeaseGrant:input_type -> etcdserverpb.LeaseGrantRequest
-	35,  // 92: etcdserverpb.Lease.LeaseRevoke:input_type -> etcdserverpb.LeaseRevokeRequest
-	40,  // 93: etcdserverpb.Lease.LeaseKeepAlive:input_type -> etcdserverpb.LeaseKeepAliveRequest
-	42,  // 94: etcdserverpb.Lease.LeaseTimeToLive:input_type -> etcdserverpb.LeaseTimeToLiveRequest
-	44,  // 95: etcdserverpb.Lease.LeaseLeases:input_type -> etcdserverpb.LeaseLeasesRequest
-	48,  // 96: etcdserverpb.Cluster.MemberAdd:input_type -> etcdserverpb.MemberAddRequest
-	50,  // 97: etcdserverpb.Cluster.MemberRemove:input_type -> etcdserverpb.MemberRemoveRequest
-	52,  // 98: etcdserverpb.Cluster.MemberUpdate:input_type -> etcdserverpb.MemberUpdateRequest
-	54,  // 99: etcdserverpb.Cluster.MemberList:input_type -> etcdserverpb.MemberListRequest
-	56,  // 100: etcdserverpb.Cluster.MemberPromote:input_type -> etcdserverpb.MemberPromoteRequest
-	62,  // 101: etcdserverpb.Maintenance.Alarm:input_type -> etcdserverpb.AlarmRequest
-	68,  // 102: etcdserverpb.Maintenance.Status:input_type -> etcdserverpb.StatusRequest
-	58,  // 103: etcdserverpb.Maintenance.Defragment:input_type -> etcdserverpb.DefragmentRequest
-	22,  // 104: etcdserverpb.Maintenance.Hash:input_type -> etcdserverpb.HashRequest
-	23,  // 105: etcdserverpb.Maintenance.HashKV:input_type -> etcdserverpb.HashKVRequest
-	26,  // 106: etcdserverpb.Maintenance.Snapshot:input_type -> etcdserverpb.SnapshotRequest
-	60,  // 107: etcdserverpb.Maintenance.MoveLeader:input_type -> etcdserverpb.MoveLeaderRequest
-	65,  // 108: etcdserverpb.Maintenance.Downgrade:input_type -> etcdserverpb.DowngradeRequest
-	71,  // 109: etcdserverpb.Auth.AuthEnable:input_type -> etcdserverpb.AuthEnableRequest
-	72,  // 110: etcdserverpb.Auth.AuthDisable:input_type -> etcdserverpb.AuthDisableRequest
-	73,  // 111: etcdserverpb.Auth.AuthStatus:input_type -> etcdserverpb.AuthStatusRequest
-	74,  // 112: etcdserverpb.Auth.Authenticate:input_type -> etcdserverpb.AuthenticateRequest
-	75,  // 113: etcdserverpb.Auth.UserAdd:input_type -> etcdserverpb.AuthUserAddRequest
-	76,  // 114: etcdserverpb.Auth.UserGet:input_type -> etcdserverpb.AuthUserGetRequest
-	83,  // 115: etcdserverpb.Auth.UserList:input_type -> etcdserverpb.AuthUserListRequest
-	77,  // 116: etcdserverpb.Auth.UserDelete:input_type -> etcdserverpb.AuthUserDeleteRequest
-	78,  // 117: etcdserverpb.Auth.UserChangePassword:input_type -> etcdserverpb.AuthUserChangePasswordRequest
-	79,  // 118: etcdserverpb.Auth.UserGrantRole:input_type -> etcdserverpb.AuthUserGrantRoleRequest
-	80,  // 119: etcdserverpb.Auth.UserRevokeRole:input_type -> etcdserverpb.AuthUserRevokeRoleRequest
-	81,  // 120: etcdserverpb.Auth.RoleAdd:input_type -> etcdserverpb.AuthRoleAddRequest
-	82,  // 121: etcdserverpb.Auth.RoleGet:input_type -> etcdserverpb.AuthRoleGetRequest
-	84,  // 122: etcdserverpb.Auth.RoleList:input_type -> etcdserverpb.AuthRoleListRequest
-	85,  // 123: etcdserverpb.Auth.RoleDelete:input_type -> etcdserverpb.AuthRoleDeleteRequest
-	86,  // 124: etcdserverpb.Auth.RoleGrantPermission:input_type -> etcdserverpb.AuthRoleGrantPermissionRequest
-	87,  // 125: etcdserverpb.Auth.RoleRevokePermission:input_type -> etcdserverpb.AuthRoleRevokePermissionRequest
-	10,  // 126: etcdserverpb.KV.Range:output_type -> etcdserverpb.RangeResponse
-	105, // 127: etcdserverpb.KV.RangeStream:output_type -> etcdserverpb.RangeStreamResponse
-	12,  // 128: etcdserverpb.KV.Put:output_type -> etcdserverpb.PutResponse
-	14,  // 129: etcdserverpb.KV.DeleteRange:output_type -> etcdserverpb.DeleteRangeResponse
-	19,  // 130: etcdserverpb.KV.Txn:output_type -> etcdserverpb.TxnResponse
-	21,  // 131: etcdserverpb.KV.Compact:output_type -> etcdserverpb.CompactionResponse
-	32,  // 132: etcdserverpb.Watch.Watch:output_type -> etcdserverpb.WatchResponse
-	34,  // 133: etcdserverpb.Lease.LeaseGrant:output_type -> etcdserverpb.LeaseGrantResponse
-	36,  // 134: etcdserverpb.Lease.LeaseRevoke:output_type -> etcdserverpb.LeaseRevokeResponse
-	41,  // 135: etcdserverpb.Lease.LeaseKeepAlive:output_type -> etcdserverpb.LeaseKeepAliveResponse
-	43,  // 136: etcdserverpb.Lease.LeaseTimeToLive:output_type -> etcdserverpb.LeaseTimeToLiveResponse
-	46,  // 137: etcdserverpb.Lease.LeaseLeases:output_type -> etcdserverpb.LeaseLeasesResponse
-	49,  // 138: etcdserverpb.Cluster.MemberAdd:output_type -> etcdserverpb.MemberAddResponse
-	51,  // 139: etcdserverpb.Cluster.MemberRemove:output_type -> etcdserverpb.MemberRemoveResponse
-	53,  // 140: etcdserverpb.Cluster.MemberUpdate:output_type -> etcdserverpb.MemberUpdateResponse
-	55,  // 141: etcdserverpb.Cluster.MemberList:output_type -> etcdserverpb.MemberListResponse
-	57,  // 142: etcdserverpb.Cluster.MemberPromote:output_type -> etcdserverpb.MemberPromoteResponse
-	64,  // 143: etcdserverpb.Maintenance.Alarm:output_type -> etcdserverpb.AlarmResponse
-	69,  // 144: etcdserverpb.Maintenance.Status:output_type -> etcdserverpb.StatusResponse
-	59,  // 145: etcdserverpb.Maintenance.Defragment:output_type -> etcdserverpb.DefragmentResponse
-	25,  // 146: etcdserverpb.Maintenance.Hash:output_type -> etcdserverpb.HashResponse
-	24,  // 147: etcdserverpb.Maintenance.HashKV:output_type -> etcdserverpb.HashKVResponse
-	27,  // 148: etcdserverpb.Maintenance.Snapshot:output_type -> etcdserverpb.SnapshotResponse
-	61,  // 149: etcdserverpb.Maintenance.MoveLeader:output_type -> etcdserverpb.MoveLeaderResponse
-	66,  // 150: etcdserverpb.Maintenance.Downgrade:output_type -> etcdserverpb.DowngradeResponse
-	88,  // 151: etcdserverpb.Auth.AuthEnable:output_type -> etcdserverpb.AuthEnableResponse
-	89,  // 152: etcdserverpb.Auth.AuthDisable:output_type -> etcdserverpb.AuthDisableResponse
-	90,  // 153: etcdserverpb.Auth.AuthStatus:output_type -> etcdserverpb.AuthStatusResponse
-	91,  // 154: etcdserverpb.Auth.Authenticate:output_type -> etcdserverpb.AuthenticateResponse
-	92,  // 155: etcdserverpb.Auth.UserAdd:output_type -> etcdserverpb.AuthUserAddResponse
-	93,  // 156: etcdserverpb.Auth.UserGet:output_type -> etcdserverpb.AuthUserGetResponse
-	101, // 157: etcdserverpb.Auth.UserList:output_type -> etcdserverpb.AuthUserListResponse
-	94,  // 158: etcdserverpb.Auth.UserDelete:output_type -> etcdserverpb.AuthUserDeleteResponse
-	95,  // 159: etcdserverpb.Auth.UserChangePassword:output_type -> etcdserverpb.AuthUserChangePasswordResponse
-	96,  // 160: etcdserverpb.Auth.UserGrantRole:output_type -> etcdserverpb.AuthUserGrantRoleResponse
-	97,  // 161: etcdserverpb.Auth.UserRevokeRole:output_type -> etcdserverpb.AuthUserRevokeRoleResponse
-	98,  // 162: etcdserverpb.Auth.RoleAdd:output_type -> etcdserverpb.AuthRoleAddResponse
-	99,  // 163: etcdserverpb.Auth.RoleGet:output_type -> etcdserverpb.AuthRoleGetResponse
-	100, // 164: etcdserverpb.Auth.RoleList:output_type -> etcdserverpb.AuthRoleListResponse
-	102, // 165: etcdserverpb.Auth.RoleDelete:output_type -> etcdserverpb.AuthRoleDeleteResponse
-	103, // 166: etcdserverpb.Auth.RoleGrantPermission:output_type -> etcdserverpb.AuthRoleGrantPermissionResponse
-	104, // 167: etcdserverpb.Auth.RoleRevokePermission:output_type -> etcdserverpb.AuthRoleRevokePermissionResponse
-	126, // [126:168] is the sub-list for method output_type
-	84,  // [84:126] is the sub-list for method input_type
-	84,  // [84:84] is the sub-list for extension type_name
-	84,  // [84:84] is the sub-list for extension extendee
-	0,   // [0:84] is the sub-list for field type_name
+	8,   // 41: etcdserverpb.LeaseTimeToLiveBatchResponse.header:type_name -> etcdserverpb.ResponseHeader
+	48,  // 42: etcdserverpb.LeaseTimeToLiveBatchResponse.leases:type_name -> etcdserverpb.LeaseTTLStatus
+	49,  // 43: etcdserverpb.LeaseTimeToLiveBatchResponse.groups:type_name -> etcdserverpb.LeaseTTLGroup
+	8,   // 44: etcdserverpb.MemberAddResponse.header:type_name -> etcdserverpb.ResponseHeader
+	51,  // 45: etcdserverpb.MemberAddResponse.member:type_name -> etcdserverpb.Member
+	51,  // 46: etcdserverpb.MemberAddResponse.members:type_name -> etcdserverpb.Member
+	8,   // 47: etcdserverpb.MemberRemoveResponse.header:type_name -> etcdserverpb.ResponseHeader
+	51,  // 48: etcdserverpb.MemberRemoveResponse.members:type_name -> etcdserverpb.Member
+	8,   // 49: etcdserverpb.MemberUpdateResponse.header:type_name -> etcdserverpb.ResponseHeader
+	51,  // 50: etcdserverpb.MemberUpdateResponse.members:type_name -> etcdserverpb.Member
+	8,   // 51: etcdserverpb.MemberListResponse.header:type_name -> etcdserverpb.ResponseHeader
+	51,  // 52: etcdserverpb.MemberListResponse.members:type_name -> etcdserverpb.Member
+	8,   // 53: etcdserverpb.MemberPromoteResponse.header:type_name -> etcdserverpb.ResponseHeader
+	51,  // 54: etcdserverpb.MemberPromoteResponse.members:type_name -> etcdserverpb.Member
+	8,   // 55: etcdserverpb.DefragmentResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 56: etcdserverpb.MoveLeaderResponse.header:type_name -> etcdserverpb.ResponseHeader
+	6,   // 57: etcdserverpb.AlarmRequest.action:type_name -> etcdserverpb.AlarmRequest.AlarmAction
+	0,   // 58: etcdserverpb.AlarmRequest.alarm:type_name -> etcdserverpb.AlarmType
+	0,   // 59: etcdserverpb.AlarmMember.alarm:type_name -> etcdserverpb.AlarmType
+	8,   // 60: etcdserverpb.AlarmResponse.header:type_name -> etcdserverpb.ResponseHeader
+	67,  // 61: etcdserverpb.AlarmResponse.alarms:type_name -> etcdserverpb.AlarmMember
+	7,   // 62: etcdserverpb.DowngradeRequest.action:type_name -> etcdserverpb.DowngradeRequest.DowngradeAction
+	8,   // 63: etcdserverpb.DowngradeResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 64: etcdserverpb.StatusResponse.header:type_name -> etcdserverpb.ResponseHeader
+	74,  // 65: etcdserverpb.StatusResponse.downgradeInfo:type_name -> etcdserverpb.DowngradeInfo
+	112, // 66: etcdserverpb.AuthUserAddRequest.options:type_name -> authpb.UserAddOptions
+	113, // 67: etcdserverpb.AuthRoleGrantPermissionRequest.perm:type_name -> authpb.Permission
+	8,   // 68: etcdserverpb.AuthEnableResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 69: etcdserverpb.AuthDisableResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 70: etcdserverpb.AuthStatusResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 71: etcdserverpb.AuthenticateResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 72: etcdserverpb.AuthUserAddResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 73: etcdserverpb.AuthUserGetResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 74: etcdserverpb.AuthUserDeleteResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 75: etcdserverpb.AuthUserChangePasswordResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 76: etcdserverpb.AuthUserGrantRoleResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 77: etcdserverpb.AuthUserRevokeRoleResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 78: etcdserverpb.AuthRoleAddResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 79: etcdserverpb.AuthRoleGetResponse.header:type_name -> etcdserverpb.ResponseHeader
+	113, // 80: etcdserverpb.AuthRoleGetResponse.perm:type_name -> authpb.Permission
+	8,   // 81: etcdserverpb.AuthRoleListResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 82: etcdserverpb.AuthUserListResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 83: etcdserverpb.AuthRoleDeleteResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 84: etcdserverpb.AuthRoleGrantPermissionResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 85: etcdserverpb.AuthRoleRevokePermissionResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 86: etcdserverpb.RangeStreamResponse.range_response:type_name -> etcdserverpb.RangeResponse
+	9,   // 87: etcdserverpb.KV.Range:input_type -> etcdserverpb.RangeRequest
+	9,   // 88: etcdserverpb.KV.RangeStream:input_type -> etcdserverpb.RangeRequest
+	11,  // 89: etcdserverpb.KV.Put:input_type -> etcdserverpb.PutRequest
+	13,  // 90: etcdserverpb.KV.DeleteRange:input_type -> etcdserverpb.DeleteRangeRequest
+	18,  // 91: etcdserverpb.KV.Txn:input_type -> etcdserverpb.TxnRequest
+	20,  // 92: etcdserverpb.KV.Compact:input_type -> etcdserverpb.CompactionRequest
+	28,  // 93: etcdserverpb.Watch.Watch:input_type -> etcdserverpb.WatchRequest
+	33,  // 94: etcdserverpb.Lease.LeaseGrant:input_type -> etcdserverpb.LeaseGrantRequest
+	35,  // 95: etcdserverpb.Lease.LeaseRevoke:input_type -> etcdserverpb.LeaseRevokeRequest
+	40,  // 96: etcdserverpb.Lease.LeaseKeepAlive:input_type -> etcdserverpb.LeaseKeepAliveRequest
+	42,  // 97: etcdserverpb.Lease.LeaseTimeToLive:input_type -> etcdserverpb.LeaseTimeToLiveRequest
+	44,  // 98: etcdserverpb.Lease.LeaseLeases:input_type -> etcdserverpb.LeaseLeasesRequest
+	47,  // 99: etcdserverpb.Lease.LeaseTimeToLiveBatch:input_type -> etcdserverpb.LeaseTimeToLiveBatchRequest
+	52,  // 100: etcdserverpb.Cluster.MemberAdd:input_type -> etcdserverpb.MemberAddRequest
+	54,  // 101: etcdserverpb.Cluster.MemberRemove:input_type -> etcdserverpb.MemberRemoveRequest
+	56,  // 102: etcdserverpb.Cluster.MemberUpdate:input_type -> etcdserverpb.MemberUpdateRequest
+	58,  // 103: etcdserverpb.Cluster.MemberList:input_type -> etcdserverpb.MemberListRequest
+	60,  // 104: etcdserverpb.Cluster.MemberPromote:input_type -> etcdserverpb.MemberPromoteRequest
+	66,  // 105: etcdserverpb.Maintenance.Alarm:input_type -> etcdserverpb.AlarmRequest
+	72,  // 106: etcdserverpb.Maintenance.Status:input_type -> etcdserverpb.StatusRequest
+	62,  // 107: etcdserverpb.Maintenance.Defragment:input_type -> etcdserverpb.DefragmentRequest
+	22,  // 108: etcdserverpb.Maintenance.Hash:input_type -> etcdserverpb.HashRequest
+	23,  // 109: etcdserverpb.Maintenance.HashKV:input_type -> etcdserverpb.HashKVRequest
+	26,  // 110: etcdserverpb.Maintenance.Snapshot:input_type -> etcdserverpb.SnapshotRequest
+	64,  // 111: etcdserverpb.Maintenance.MoveLeader:input_type -> etcdserverpb.MoveLeaderRequest
+	69,  // 112: etcdserverpb.Maintenance.Downgrade:input_type -> etcdserverpb.DowngradeRequest
+	75,  // 113: etcdserverpb.Auth.AuthEnable:input_type -> etcdserverpb.AuthEnableRequest
+	76,  // 114: etcdserverpb.Auth.AuthDisable:input_type -> etcdserverpb.AuthDisableRequest
+	77,  // 115: etcdserverpb.Auth.AuthStatus:input_type -> etcdserverpb.AuthStatusRequest
+	78,  // 116: etcdserverpb.Auth.Authenticate:input_type -> etcdserverpb.AuthenticateRequest
+	79,  // 117: etcdserverpb.Auth.UserAdd:input_type -> etcdserverpb.AuthUserAddRequest
+	80,  // 118: etcdserverpb.Auth.UserGet:input_type -> etcdserverpb.AuthUserGetRequest
+	87,  // 119: etcdserverpb.Auth.UserList:input_type -> etcdserverpb.AuthUserListRequest
+	81,  // 120: etcdserverpb.Auth.UserDelete:input_type -> etcdserverpb.AuthUserDeleteRequest
+	82,  // 121: etcdserverpb.Auth.UserChangePassword:input_type -> etcdserverpb.AuthUserChangePasswordRequest
+	83,  // 122: etcdserverpb.Auth.UserGrantRole:input_type -> etcdserverpb.AuthUserGrantRoleRequest
+	84,  // 123: etcdserverpb.Auth.UserRevokeRole:input_type -> etcdserverpb.AuthUserRevokeRoleRequest
+	85,  // 124: etcdserverpb.Auth.RoleAdd:input_type -> etcdserverpb.AuthRoleAddRequest
+	86,  // 125: etcdserverpb.Auth.RoleGet:input_type -> etcdserverpb.AuthRoleGetRequest
+	88,  // 126: etcdserverpb.Auth.RoleList:input_type -> etcdserverpb.AuthRoleListRequest
+	89,  // 127: etcdserverpb.Auth.RoleDelete:input_type -> etcdserverpb.AuthRoleDeleteRequest
+	90,  // 128: etcdserverpb.Auth.RoleGrantPermission:input_type -> etcdserverpb.AuthRoleGrantPermissionRequest
+	91,  // 129: etcdserverpb.Auth.RoleRevokePermission:input_type -> etcdserverpb.AuthRoleRevokePermissionRequest
+	10,  // 130: etcdserverpb.KV.Range:output_type -> etcdserverpb.RangeResponse
+	109, // 131: etcdserverpb.KV.RangeStream:output_type -> etcdserverpb.RangeStreamResponse
+	12,  // 132: etcdserverpb.KV.Put:output_type -> etcdserverpb.PutResponse
+	14,  // 133: etcdserverpb.KV.DeleteRange:output_type -> etcdserverpb.DeleteRangeResponse
+	19,  // 134: etcdserverpb.KV.Txn:output_type -> etcdserverpb.TxnResponse
+	21,  // 135: etcdserverpb.KV.Compact:output_type -> etcdserverpb.CompactionResponse
+	32,  // 136: etcdserverpb.Watch.Watch:output_type -> etcdserverpb.WatchResponse
+	34,  // 137: etcdserverpb.Lease.LeaseGrant:output_type -> etcdserverpb.LeaseGrantResponse
+	36,  // 138: etcdserverpb.Lease.LeaseRevoke:output_type -> etcdserverpb.LeaseRevokeResponse
+	41,  // 139: etcdserverpb.Lease.LeaseKeepAlive:output_type -> etcdserverpb.LeaseKeepAliveResponse
+	43,  // 140: etcdserverpb.Lease.LeaseTimeToLive:output_type -> etcdserverpb.LeaseTimeToLiveResponse
+	46,  // 141: etcdserverpb.Lease.LeaseLeases:output_type -> etcdserverpb.LeaseLeasesResponse
+	50,  // 142: etcdserverpb.Lease.LeaseTimeToLiveBatch:output_type -> etcdserverpb.LeaseTimeToLiveBatchResponse
+	53,  // 143: etcdserverpb.Cluster.MemberAdd:output_type -> etcdserverpb.MemberAddResponse
+	55,  // 144: etcdserverpb.Cluster.MemberRemove:output_type -> etcdserverpb.MemberRemoveResponse
+	57,  // 145: etcdserverpb.Cluster.MemberUpdate:output_type -> etcdserverpb.MemberUpdateResponse
+	59,  // 146: etcdserverpb.Cluster.MemberList:output_type -> etcdserverpb.MemberListResponse
+	61,  // 147: etcdserverpb.Cluster.MemberPromote:output_type -> etcdserverpb.MemberPromoteResponse
+	68,  // 148: etcdserverpb.Maintenance.Alarm:output_type -> etcdserverpb.AlarmResponse
+	73,  // 149: etcdserverpb.Maintenance.Status:output_type -> etcdserverpb.StatusResponse
+	63,  // 150: etcdserverpb.Maintenance.Defragment:output_type -> etcdserverpb.DefragmentResponse
+	25,  // 151: etcdserverpb.Maintenance.Hash:output_type -> etcdserverpb.HashResponse
+	24,  // 152: etcdserverpb.Maintenance.HashKV:output_type -> etcdserverpb.HashKVResponse
+	27,  // 153: etcdserverpb.Maintenance.Snapshot:output_type -> etcdserverpb.SnapshotResponse
+	65,  // 154: etcdserverpb.Maintenance.MoveLeader:output_type -> etcdserverpb.MoveLeaderResponse
+	70,  // 155: etcdserverpb.Maintenance.Downgrade:output_type -> etcdserverpb.DowngradeResponse
+	92,  // 156: etcdserverpb.Auth.AuthEnable:output_type -> etcdserverpb.AuthEnableResponse
+	93,  // 157: etcdserverpb.Auth.AuthDisable:output_type -> etcdserverpb.AuthDisableResponse
+	94,  // 158: etcdserverpb.Auth.AuthStatus:output_type -> etcdserverpb.AuthStatusResponse
+	95,  // 159: etcdserverpb.Auth.Authenticate:output_type -> etcdserverpb.AuthenticateResponse
+	96,  // 160: etcdserverpb.Auth.UserAdd:output_type -> etcdserverpb.AuthUserAddResponse
+	97,  // 161: etcdserverpb.Auth.UserGet:output_type -> etcdserverpb.AuthUserGetResponse
+	105, // 162: etcdserverpb.Auth.UserList:output_type -> etcdserverpb.AuthUserListResponse
+	98,  // 163: etcdserverpb.Auth.UserDelete:output_type -> etcdserverpb.AuthUserDeleteResponse
+	99,  // 164: etcdserverpb.Auth.UserChangePassword:output_type -> etcdserverpb.AuthUserChangePasswordResponse
+	100, // 165: etcdserverpb.Auth.UserGrantRole:output_type -> etcdserverpb.AuthUserGrantRoleResponse
+	101, // 166: etcdserverpb.Auth.UserRevokeRole:output_type -> etcdserverpb.AuthUserRevokeRoleResponse
+	102, // 167: etcdserverpb.Auth.RoleAdd:output_type -> etcdserverpb.AuthRoleAddResponse
+	103, // 168: etcdserverpb.Auth.RoleGet:output_type -> etcdserverpb.AuthRoleGetResponse
+	104, // 169: etcdserverpb.Auth.RoleList:output_type -> etcdserverpb.AuthRoleListResponse
+	106, // 170: etcdserverpb.Auth.RoleDelete:output_type -> etcdserverpb.AuthRoleDeleteResponse
+	107, // 171: etcdserverpb.Auth.RoleGrantPermission:output_type -> etcdserverpb.AuthRoleGrantPermissionResponse
+	108, // 172: etcdserverpb.Auth.RoleRevokePermission:output_type -> etcdserverpb.AuthRoleRevokePermissionResponse
+	130, // [130:173] is the sub-list for method output_type
+	87,  // [87:130] is the sub-list for method input_type
+	87,  // [87:87] is the sub-list for extension type_name
+	87,  // [87:87] is the sub-list for extension extendee
+	0,   // [0:87] is the sub-list for field type_name
 }
 
 func init() { file_rpc_proto_init() }
@@ -6937,7 +7254,7 @@ func file_rpc_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_rpc_proto_rawDesc), len(file_rpc_proto_rawDesc)),
 			NumEnums:      8,
-			NumMessages:   98,
+			NumMessages:   102,
 			NumExtensions: 0,
 			NumServices:   6,
 		},

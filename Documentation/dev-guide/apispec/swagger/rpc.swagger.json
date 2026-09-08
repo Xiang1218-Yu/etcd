@@ -1198,6 +1198,40 @@
         ]
       }
     },
+    "/v3/lease/timetolive/batch": {
+      "post": {
+        "summary": "LeaseTimeToLiveBatch retrieves read-only TTL diagnostics for multiple\nleases in a single request. It returns the sampled cluster revision in\nthe response header, and for each requested lease the remaining TTL,\nthe number of attached keys and an expiry risk group. It is intended\nfor cluster governance and lease rotation, where operators need to\ndecide the order of lease renewal, migration and cleanup. It never\nmutates lease state.",
+        "operationId": "Lease_LeaseTimeToLiveBatch",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/etcdserverpbLeaseTimeToLiveBatchResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "LeaseTimeToLiveBatchRequest requests read-only TTL diagnostics for a set\nof leases.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/etcdserverpbLeaseTimeToLiveBatchRequest"
+            }
+          }
+        ],
+        "tags": [
+          "Lease"
+        ]
+      }
+    },
     "/v3/maintenance/alarm": {
       "post": {
         "summary": "Alarm activates, deactivates, and queries alarms regarding cluster health.",
@@ -2331,6 +2365,108 @@
           "title": "TODO: int64 TTL = 2;"
         }
       }
+    },
+    "etcdserverpbLeaseTTLGroup": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "name is the expiry group name. See LeaseTTLStatus.expiryGroup for the\npossible values."
+        },
+        "count": {
+          "type": "string",
+          "format": "int64",
+          "description": "count is the number of leases in the group."
+        },
+        "IDs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          },
+          "description": "IDs are the lease IDs in the group."
+        }
+      },
+      "description": "LeaseTTLGroup summarizes the leases falling into one expiry risk group."
+    },
+    "etcdserverpbLeaseTTLStatus": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "format": "int64",
+          "description": "ID is the lease ID."
+        },
+        "TTL": {
+          "type": "string",
+          "format": "int64",
+          "description": "TTL is the remaining TTL in seconds for the lease; the lease will\nexpire in under TTL+1 seconds. It is -1 when the lease does not exist."
+        },
+        "grantedTTL": {
+          "type": "string",
+          "format": "int64",
+          "description": "grantedTTL is the initial granted time in seconds upon lease\ncreation/renewal. It is zero when the lease does not exist."
+        },
+        "keys": {
+          "type": "string",
+          "format": "int64",
+          "description": "keys is the number of keys attached to the lease."
+        },
+        "expiryGroup": {
+          "type": "string",
+          "description": "expiryGroup classifies how soon the lease expires. Possible values are\n\"critical\", \"warning\", \"stable\", \"expired\" and \"not_found\"."
+        }
+      },
+      "description": "LeaseTTLStatus is the read-only TTL diagnostic for a single lease."
+    },
+    "etcdserverpbLeaseTimeToLiveBatchRequest": {
+      "type": "object",
+      "properties": {
+        "IDs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          },
+          "description": "IDs are the lease IDs to diagnose. When empty, diagnostics for all\nexisting leases are returned."
+        },
+        "criticalTTL": {
+          "type": "string",
+          "format": "int64",
+          "description": "criticalTTL is the remaining-TTL threshold in seconds at or below which\na lease is classified into the \"critical\" expiry group. It defaults to\n10 seconds when zero."
+        },
+        "warningTTL": {
+          "type": "string",
+          "format": "int64",
+          "description": "warningTTL is the remaining-TTL threshold in seconds at or below which\na lease is classified into the \"warning\" expiry group. It defaults to\n60 seconds when zero, and is always adjusted to be at least criticalTTL."
+        }
+      },
+      "description": "LeaseTimeToLiveBatchRequest requests read-only TTL diagnostics for a set\nof leases."
+    },
+    "etcdserverpbLeaseTimeToLiveBatchResponse": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "$ref": "#/definitions/etcdserverpbResponseHeader"
+        },
+        "leases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/etcdserverpbLeaseTTLStatus"
+          },
+          "description": "leases contains the TTL diagnostics, sorted by remaining TTL in\nascending order; leases that do not exist come last."
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/etcdserverpbLeaseTTLGroup"
+          },
+          "description": "groups summarizes the diagnostics by expiry risk, ordered from the\nmost urgent to the least urgent. Only non-empty groups are included."
+        }
+      },
+      "description": "LeaseTimeToLiveBatchResponse is the response for the LeaseTimeToLiveBatch RPC."
     },
     "etcdserverpbLeaseTimeToLiveRequest": {
       "type": "object",

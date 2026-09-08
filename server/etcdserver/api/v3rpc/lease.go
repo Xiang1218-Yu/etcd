@@ -90,6 +90,18 @@ func (ls *LeaseServer) LeaseLeases(ctx context.Context, rr *pb.LeaseLeasesReques
 	return resp, nil
 }
 
+func (ls *LeaseServer) LeaseTimeToLiveBatch(ctx context.Context, rr *pb.LeaseTimeToLiveBatchRequest) (*pb.LeaseTimeToLiveBatchResponse, error) {
+	resp, err := ls.le.LeaseTimeToLiveBatch(ctx, rr)
+	if err != nil {
+		return nil, togRPCError(err)
+	}
+	if resp.Header == nil {
+		resp.Header = &pb.ResponseHeader{}
+	}
+	ls.hdr.fill(resp.Header)
+	return resp, nil
+}
+
 func (ls *LeaseServer) LeaseKeepAlive(stream pb.Lease_LeaseKeepAliveServer) (err error) {
 	errc := make(chan error, 1)
 	go func() {

@@ -147,6 +147,10 @@ func (rlc *retryLeaseClient) LeaseLeases(ctx context.Context, in *pb.LeaseLeases
 	return rlc.lc.LeaseLeases(ctx, in, append(opts, withRepeatablePolicy())...)
 }
 
+func (rlc *retryLeaseClient) LeaseTimeToLiveBatch(ctx context.Context, in *pb.LeaseTimeToLiveBatchRequest, opts ...grpc.CallOption) (resp *pb.LeaseTimeToLiveBatchResponse, err error) {
+	return rlc.lc.LeaseTimeToLiveBatch(ctx, in, append(opts, withRepeatablePolicy())...)
+}
+
 func (rlc *retryLeaseClient) LeaseGrant(ctx context.Context, in *pb.LeaseGrantRequest, opts ...grpc.CallOption) (resp *pb.LeaseGrantResponse, err error) {
 	return rlc.lc.LeaseGrant(ctx, in, append(opts, withRepeatablePolicy())...)
 }

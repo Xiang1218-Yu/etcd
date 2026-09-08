@@ -84,10 +84,11 @@ func (x *Lease) GetRemainingTTL() int64 {
 }
 
 type LeaseInternalRequest struct {
-	state                  protoimpl.MessageState               `protogen:"open.v1"`
-	LeaseTimeToLiveRequest *etcdserverpb.LeaseTimeToLiveRequest `protobuf:"bytes,1,opt,name=LeaseTimeToLiveRequest,proto3" json:"LeaseTimeToLiveRequest,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                       protoimpl.MessageState                    `protogen:"open.v1"`
+	LeaseTimeToLiveRequest      *etcdserverpb.LeaseTimeToLiveRequest      `protobuf:"bytes,1,opt,name=LeaseTimeToLiveRequest,proto3" json:"LeaseTimeToLiveRequest,omitempty"`
+	LeaseTimeToLiveBatchRequest *etcdserverpb.LeaseTimeToLiveBatchRequest `protobuf:"bytes,2,opt,name=LeaseTimeToLiveBatchRequest,proto3" json:"LeaseTimeToLiveBatchRequest,omitempty"`
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *LeaseInternalRequest) Reset() {
@@ -127,11 +128,19 @@ func (x *LeaseInternalRequest) GetLeaseTimeToLiveRequest() *etcdserverpb.LeaseTi
 	return nil
 }
 
+func (x *LeaseInternalRequest) GetLeaseTimeToLiveBatchRequest() *etcdserverpb.LeaseTimeToLiveBatchRequest {
+	if x != nil {
+		return x.LeaseTimeToLiveBatchRequest
+	}
+	return nil
+}
+
 type LeaseInternalResponse struct {
-	state                   protoimpl.MessageState                `protogen:"open.v1"`
-	LeaseTimeToLiveResponse *etcdserverpb.LeaseTimeToLiveResponse `protobuf:"bytes,1,opt,name=LeaseTimeToLiveResponse,proto3" json:"LeaseTimeToLiveResponse,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	state                        protoimpl.MessageState                     `protogen:"open.v1"`
+	LeaseTimeToLiveResponse      *etcdserverpb.LeaseTimeToLiveResponse      `protobuf:"bytes,1,opt,name=LeaseTimeToLiveResponse,proto3" json:"LeaseTimeToLiveResponse,omitempty"`
+	LeaseTimeToLiveBatchResponse *etcdserverpb.LeaseTimeToLiveBatchResponse `protobuf:"bytes,2,opt,name=LeaseTimeToLiveBatchResponse,proto3" json:"LeaseTimeToLiveBatchResponse,omitempty"`
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
 }
 
 func (x *LeaseInternalResponse) Reset() {
@@ -171,6 +180,13 @@ func (x *LeaseInternalResponse) GetLeaseTimeToLiveResponse() *etcdserverpb.Lease
 	return nil
 }
 
+func (x *LeaseInternalResponse) GetLeaseTimeToLiveBatchResponse() *etcdserverpb.LeaseTimeToLiveBatchResponse {
+	if x != nil {
+		return x.LeaseTimeToLiveBatchResponse
+	}
+	return nil
+}
+
 var File_lease_proto protoreflect.FileDescriptor
 
 const file_lease_proto_rawDesc = "" +
@@ -179,11 +195,13 @@ const file_lease_proto_rawDesc = "" +
 	"\x05Lease\x12\x0e\n" +
 	"\x02ID\x18\x01 \x01(\x03R\x02ID\x12\x10\n" +
 	"\x03TTL\x18\x02 \x01(\x03R\x03TTL\x12\"\n" +
-	"\fRemainingTTL\x18\x03 \x01(\x03R\fRemainingTTL\"t\n" +
+	"\fRemainingTTL\x18\x03 \x01(\x03R\fRemainingTTL\"\xe1\x01\n" +
 	"\x14LeaseInternalRequest\x12\\\n" +
-	"\x16LeaseTimeToLiveRequest\x18\x01 \x01(\v2$.etcdserverpb.LeaseTimeToLiveRequestR\x16LeaseTimeToLiveRequest\"x\n" +
+	"\x16LeaseTimeToLiveRequest\x18\x01 \x01(\v2$.etcdserverpb.LeaseTimeToLiveRequestR\x16LeaseTimeToLiveRequest\x12k\n" +
+	"\x1bLeaseTimeToLiveBatchRequest\x18\x02 \x01(\v2).etcdserverpb.LeaseTimeToLiveBatchRequestR\x1bLeaseTimeToLiveBatchRequest\"\xe8\x01\n" +
 	"\x15LeaseInternalResponse\x12_\n" +
-	"\x17LeaseTimeToLiveResponse\x18\x01 \x01(\v2%.etcdserverpb.LeaseTimeToLiveResponseR\x17LeaseTimeToLiveResponseB1Z/go.etcd.io/etcd/server/v3/lease/leasepb;leasepbb\x06proto3"
+	"\x17LeaseTimeToLiveResponse\x18\x01 \x01(\v2%.etcdserverpb.LeaseTimeToLiveResponseR\x17LeaseTimeToLiveResponse\x12n\n" +
+	"\x1cLeaseTimeToLiveBatchResponse\x18\x02 \x01(\v2*.etcdserverpb.LeaseTimeToLiveBatchResponseR\x1cLeaseTimeToLiveBatchResponseB1Z/go.etcd.io/etcd/server/v3/lease/leasepb;leasepbb\x06proto3"
 
 var (
 	file_lease_proto_rawDescOnce sync.Once
@@ -199,20 +217,24 @@ func file_lease_proto_rawDescGZIP() []byte {
 
 var file_lease_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_lease_proto_goTypes = []any{
-	(*Lease)(nil),                                // 0: leasepb.Lease
-	(*LeaseInternalRequest)(nil),                 // 1: leasepb.LeaseInternalRequest
-	(*LeaseInternalResponse)(nil),                // 2: leasepb.LeaseInternalResponse
-	(*etcdserverpb.LeaseTimeToLiveRequest)(nil),  // 3: etcdserverpb.LeaseTimeToLiveRequest
-	(*etcdserverpb.LeaseTimeToLiveResponse)(nil), // 4: etcdserverpb.LeaseTimeToLiveResponse
+	(*Lease)(nil),                                     // 0: leasepb.Lease
+	(*LeaseInternalRequest)(nil),                      // 1: leasepb.LeaseInternalRequest
+	(*LeaseInternalResponse)(nil),                     // 2: leasepb.LeaseInternalResponse
+	(*etcdserverpb.LeaseTimeToLiveRequest)(nil),       // 3: etcdserverpb.LeaseTimeToLiveRequest
+	(*etcdserverpb.LeaseTimeToLiveBatchRequest)(nil),  // 4: etcdserverpb.LeaseTimeToLiveBatchRequest
+	(*etcdserverpb.LeaseTimeToLiveResponse)(nil),      // 5: etcdserverpb.LeaseTimeToLiveResponse
+	(*etcdserverpb.LeaseTimeToLiveBatchResponse)(nil), // 6: etcdserverpb.LeaseTimeToLiveBatchResponse
 }
 var file_lease_proto_depIdxs = []int32{
 	3, // 0: leasepb.LeaseInternalRequest.LeaseTimeToLiveRequest:type_name -> etcdserverpb.LeaseTimeToLiveRequest
-	4, // 1: leasepb.LeaseInternalResponse.LeaseTimeToLiveResponse:type_name -> etcdserverpb.LeaseTimeToLiveResponse
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	4, // 1: leasepb.LeaseInternalRequest.LeaseTimeToLiveBatchRequest:type_name -> etcdserverpb.LeaseTimeToLiveBatchRequest
+	5, // 2: leasepb.LeaseInternalResponse.LeaseTimeToLiveResponse:type_name -> etcdserverpb.LeaseTimeToLiveResponse
+	6, // 3: leasepb.LeaseInternalResponse.LeaseTimeToLiveBatchResponse:type_name -> etcdserverpb.LeaseTimeToLiveBatchResponse
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_lease_proto_init() }

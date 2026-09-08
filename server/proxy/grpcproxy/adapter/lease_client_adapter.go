@@ -53,6 +53,10 @@ func (c *ls2lc) LeaseLeases(ctx context.Context, in *pb.LeaseLeasesRequest, opts
 	return c.leaseServer.LeaseLeases(ctx, in)
 }
 
+func (c *ls2lc) LeaseTimeToLiveBatch(ctx context.Context, in *pb.LeaseTimeToLiveBatchRequest, opts ...grpc.CallOption) (*pb.LeaseTimeToLiveBatchResponse, error) {
+	return c.leaseServer.LeaseTimeToLiveBatch(ctx, in)
+}
+
 // ls2lcClientStream implements Lease_LeaseKeepAliveClient
 type ls2lcClientStream struct{ chanClientStream }
 

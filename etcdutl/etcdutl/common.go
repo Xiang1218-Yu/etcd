@@ -21,6 +21,7 @@ import (
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 
+	pb "go.etcd.io/etcd/api/v3/etcdserverpb"
 	"go.etcd.io/etcd/client/pkg/v3/logutil"
 	"go.etcd.io/etcd/pkg/v3/cobrautl"
 	"go.etcd.io/etcd/server/v3/lease"
@@ -111,6 +112,10 @@ func (sl *SimpleLessor) Lookup(id lease.LeaseID) *lease.Lease {
 }
 
 func (sl *SimpleLessor) Leases() []*lease.Lease { return nil }
+
+func (sl *SimpleLessor) TTLBatch(ids []lease.LeaseID, criticalTTL, warningTTL int64) (*pb.LeaseTimeToLiveBatchResponse, bool) {
+	return &pb.LeaseTimeToLiveBatchResponse{}, false
+}
 
 func (sl *SimpleLessor) ExpiredLeasesC() <-chan []*lease.Lease { return nil }
 

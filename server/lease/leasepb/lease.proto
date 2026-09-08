@@ -13,8 +13,10 @@ message Lease {
 
 message LeaseInternalRequest {
   etcdserverpb.LeaseTimeToLiveRequest LeaseTimeToLiveRequest = 1;
+  etcdserverpb.LeaseTimeToLiveBatchRequest LeaseTimeToLiveBatchRequest = 2;
 }
 
 message LeaseInternalResponse {
   etcdserverpb.LeaseTimeToLiveResponse LeaseTimeToLiveResponse = 1;
+  etcdserverpb.LeaseTimeToLiveBatchResponse LeaseTimeToLiveBatchResponse = 2;
 }

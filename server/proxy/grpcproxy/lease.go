@@ -134,6 +134,42 @@ func (lp *leaseProxy) LeaseLeases(ctx context.Context, rr *pb.LeaseLeasesRequest
 	return rp, err
 }
 
+func (lp *leaseProxy) LeaseTimeToLiveBatch(ctx context.Context, rr *pb.LeaseTimeToLiveBatchRequest) (*pb.LeaseTimeToLiveBatchResponse, error) {
+	ids := make([]clientv3.LeaseID, len(rr.IDs))
+	for i := range rr.IDs {
+		ids[i] = clientv3.LeaseID(rr.IDs[i])
+	}
+	r, err := lp.lessor.TimeToLiveBatch(ctx, ids, clientv3.WithExpiryRiskThresholds(rr.CriticalTTL, rr.WarningTTL))
+	if err != nil {
+		return nil, err
+	}
+	rp := &pb.LeaseTimeToLiveBatchResponse{
+		Header: r.ResponseHeader,
+		Leases: make([]*pb.LeaseTTLStatus, len(r.Leases)),
+		Groups: make([]*pb.LeaseTTLGroup, len(r.Groups)),
+	}
+	for i := range r.Leases {
+		rp.Leases[i] = &pb.LeaseTTLStatus{
+			ID:          int64(r.Leases[i].ID),
+			TTL:         r.Leases[i].TTL,
+			GrantedTTL:  r.Leases[i].GrantedTTL,
+			Keys:        r.Leases[i].Keys,
+			ExpiryGroup: r.Leases[i].ExpiryGroup,
+		}
+	}
+	for i := range r.Groups {
+		rp.Groups[i] = &pb.LeaseTTLGroup{
+			Name:  r.Groups[i].Name,
+			Count: r.Groups[i].Count,
+			IDs:   make([]int64, len(r.Groups[i].IDs)),
+		}
+		for j, id := range r.Groups[i].IDs {
+			rp.Groups[i].IDs[j] = int64(id)
+		}
+	}
+	return rp, nil
+}
+
 func (lp *leaseProxy) LeaseKeepAlive(stream pb.Lease_LeaseKeepAliveServer) error {
 	lp.mu.Lock()
 	select {

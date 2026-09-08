@@ -81,6 +81,10 @@ type Lessor interface {
 
 	// LeaseLeases lists all leases.
 	LeaseLeases(ctx context.Context, r *pb.LeaseLeasesRequest) (*pb.LeaseLeasesResponse, error)
+
+	// LeaseTimeToLiveBatch retrieves read-only TTL diagnostics for multiple
+	// leases in a single request.
+	LeaseTimeToLiveBatch(ctx context.Context, r *pb.LeaseTimeToLiveBatchRequest) (*pb.LeaseTimeToLiveBatchResponse, error)
 }
 
 type Authenticator interface {
@@ -779,6 +783,96 @@ func (s *EtcdServer) checkLeaseLeases(ctx context.Context, leases []*lease.Lease
 		return auth.ErrAuthOldRevision
 	}
 	return nil
+}
+
+// LeaseTimeToLiveBatch returns read-only TTL diagnostics (sampled revision,
+// remaining TTL, granted TTL, attached key count and expiry risk group) for
+// the requested leases, or for all existing leases when the request contains
+// no IDs. Permission semantics follow LeaseLeases: admin users may diagnose
+// any lease, while other users may only diagnose leases whose attached keys
+// they can range. Diagnostics are served by the raft leader; followers
+// forward the request, so an unavailable leader surfaces the same
+// ErrTimeout/ErrCanceled errors as LeaseTimeToLive.
+func (s *EtcdServer) LeaseTimeToLiveBatch(ctx context.Context, r *pb.LeaseTimeToLiveBatchRequest) (*pb.LeaseTimeToLiveBatchResponse, error) {
+	if err := s.requireAuthInfo(ctx); err != nil {
+		return nil, err
+	}
+
+	leases := s.leasesForBatchTTL(r.IDs)
+	if err := s.checkLeaseLeases(ctx, leases); err != nil {
+		return nil, err
+	}
+
+	return s.leaseTimeToLiveBatch(ctx, r)
+}
+
+// leasesForBatchTTL resolves the lease set covered by a batch TTL request.
+// Duplicate IDs are ignored, and IDs of leases that do not exist are not
+// returned here (they are reported with TTL -1 by the lessor instead).
+func (s *EtcdServer) leasesForBatchTTL(ids []int64) []*lease.Lease {
+	if len(ids) == 0 {
+		return s.lessor.Leases()
+	}
+	leases := make([]*lease.Lease, 0, len(ids))
+	seen := make(map[lease.LeaseID]struct{}, len(ids))
+	for _, id := range ids {
+		lid := lease.LeaseID(id)
+		if _, ok := seen[lid]; ok {
+			continue
+		}
+		seen[lid] = struct{}{}
+		if l := s.lessor.Lookup(lid); l != nil {
+			leases = append(leases, l)
+		}
+	}
+	return leases
+}
+
+func (s *EtcdServer) leaseTimeToLiveBatch(ctx context.Context, r *pb.LeaseTimeToLiveBatchRequest) (*pb.LeaseTimeToLiveBatchResponse, error) {
+	if s.isLeader() {
+		if err := s.waitAppliedIndex(); err != nil {
+			return nil, err
+		}
+
+		ids := make([]lease.LeaseID, len(r.IDs))
+		for i, id := range r.IDs {
+			ids[i] = lease.LeaseID(id)
+		}
+		resp, notPrimary := s.lessor.TTLBatch(ids, r.CriticalTTL, r.WarningTTL)
+		if notPrimary {
+			// The lessor could be demoted if leader changed during lookup.
+			// We should return error to force retry instead of returning
+			// incorrect remaining TTLs.
+			// NOTE: lease.ErrNotPrimary is not retryable error for
+			// client. Instead, uses ErrLeaderChanged.
+			return nil, errors.ErrLeaderChanged
+		}
+		resp.Header = s.newHeader()
+		return resp, nil
+	}
+
+	cctx, cancel := context.WithTimeout(ctx, s.Cfg.ReqTimeout())
+	defer cancel()
+
+	// forward to leader
+	for cctx.Err() == nil {
+		leader, err := s.waitLeader(cctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, url := range leader.PeerURLs {
+			lurl := url + leasehttp.LeaseInternalPrefix
+			resp, err := leasehttp.TimeToLiveBatchHTTP(cctx, r, lurl, s.peerRt)
+			if err == nil {
+				return resp, nil
+			}
+		}
+	}
+
+	if errorspkg.Is(cctx.Err(), context.DeadlineExceeded) {
+		return nil, errors.ErrTimeout
+	}
+	return nil, errors.ErrCanceled
 }
 
 func (s *EtcdServer) waitLeader(ctx context.Context) (*membership.Member, error) {

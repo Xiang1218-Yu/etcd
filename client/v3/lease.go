@@ -75,6 +75,44 @@ type LeaseLeasesResponse struct {
 	Leases []LeaseStatus `json:"leases"`
 }
 
+// LeaseTTLStatus is the read-only TTL diagnostic for a single lease.
+type LeaseTTLStatus struct {
+	// ID is the lease ID.
+	ID LeaseID `json:"id"`
+	// TTL is the remaining TTL in seconds for the lease; the lease will
+	// expire in under TTL+1 seconds. It is -1 when the lease does not exist.
+	TTL int64 `json:"ttl"`
+	// GrantedTTL is the initial granted time in seconds upon lease
+	// creation/renewal. It is zero when the lease does not exist.
+	GrantedTTL int64 `json:"granted-ttl"`
+	// Keys is the number of keys attached to the lease.
+	Keys int64 `json:"keys"`
+	// ExpiryGroup classifies how soon the lease expires: "expired",
+	// "critical", "warning", "stable" or "not_found".
+	ExpiryGroup string `json:"expiry-group"`
+}
+
+// LeaseTTLGroup summarizes the leases falling into one expiry risk group.
+type LeaseTTLGroup struct {
+	// Name is the expiry group name. See LeaseTTLStatus.ExpiryGroup.
+	Name string `json:"name"`
+	// Count is the number of leases in the group.
+	Count int64 `json:"count"`
+	// IDs are the lease IDs in the group.
+	IDs []LeaseID `json:"ids"`
+}
+
+// LeaseTimeToLiveBatchResponse wraps the protobuf message LeaseTimeToLiveBatchResponse.
+type LeaseTimeToLiveBatchResponse struct {
+	*pb.ResponseHeader
+	// Leases contains the TTL diagnostics, sorted by remaining TTL in
+	// ascending order; leases that do not exist come last.
+	Leases []LeaseTTLStatus `json:"leases"`
+	// Groups summarizes the diagnostics by expiry risk, ordered from the
+	// most urgent to the least urgent. Only non-empty groups are included.
+	Groups []LeaseTTLGroup `json:"groups"`
+}
+
 const (
 	// defaultTTL is the assumed lease TTL used for the first keepalive
 	// deadline before the actual TTL is known to the client.
@@ -118,6 +156,13 @@ type Lease interface {
 
 	// Leases retrieves all leases.
 	Leases(ctx context.Context) (*LeaseLeasesResponse, error)
+
+	// TimeToLiveBatch retrieves read-only TTL diagnostics for multiple
+	// leases in a single request: remaining TTL, granted TTL, attached key
+	// count and expiry risk group for each lease, plus a per-group summary.
+	// When ids is empty, diagnostics for all existing leases are returned.
+	// It never mutates lease state.
+	TimeToLiveBatch(ctx context.Context, ids []LeaseID, opts ...LeaseOption) (*LeaseTimeToLiveBatchResponse, error)
 
 	// KeepAlive attempts to keep the given lease alive forever. If the keepalive responses posted
 	// to the channel are not consumed promptly the channel may become full. When full, the lease
@@ -269,6 +314,44 @@ func (l *lessor) Leases(ctx context.Context) (*LeaseLeasesResponse, error) {
 		return &LeaseLeasesResponse{ResponseHeader: resp.GetHeader(), Leases: leases}, nil
 	}
 	return nil, ContextError(ctx, err)
+}
+
+func (l *lessor) TimeToLiveBatch(ctx context.Context, ids []LeaseID, opts ...LeaseOption) (*LeaseTimeToLiveBatchResponse, error) {
+	op := &LeaseOp{}
+	op.applyOpts(opts)
+	r := &pb.LeaseTimeToLiveBatchRequest{CriticalTTL: op.criticalTTL, WarningTTL: op.warningTTL}
+	for _, id := range ids {
+		r.IDs = append(r.IDs, int64(id))
+	}
+	resp, err := l.remote.LeaseTimeToLiveBatch(ctx, r, l.callOpts...)
+	if err != nil {
+		return nil, ContextError(ctx, err)
+	}
+	gresp := &LeaseTimeToLiveBatchResponse{
+		ResponseHeader: resp.GetHeader(),
+		Leases:         make([]LeaseTTLStatus, len(resp.Leases)),
+		Groups:         make([]LeaseTTLGroup, len(resp.Groups)),
+	}
+	for i := range resp.Leases {
+		gresp.Leases[i] = LeaseTTLStatus{
+			ID:          LeaseID(resp.Leases[i].ID),
+			TTL:         resp.Leases[i].TTL,
+			GrantedTTL:  resp.Leases[i].GrantedTTL,
+			Keys:        resp.Leases[i].Keys,
+			ExpiryGroup: resp.Leases[i].ExpiryGroup,
+		}
+	}
+	for i := range resp.Groups {
+		gresp.Groups[i] = LeaseTTLGroup{
+			Name:  resp.Groups[i].Name,
+			Count: resp.Groups[i].Count,
+			IDs:   make([]LeaseID, len(resp.Groups[i].IDs)),
+		}
+		for j, id := range resp.Groups[i].IDs {
+			gresp.Groups[i].IDs[j] = LeaseID(id)
+		}
+	}
+	return gresp, nil
 }
 
 // To identify the context passed to `KeepAlive`, a key/value pair is

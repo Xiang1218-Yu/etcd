@@ -113,6 +113,13 @@ func (l *Lease) Keys() []string {
 	return keys
 }
 
+// KeyCount returns the number of keys attached to the lease.
+func (l *Lease) KeyCount() int {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	return len(l.itemSet)
+}
+
 // Remaining returns the remaining time of the lease.
 func (l *Lease) Remaining() time.Duration {
 	l.expiryMu.RLock()

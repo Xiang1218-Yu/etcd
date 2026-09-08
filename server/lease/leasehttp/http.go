@@ -119,6 +119,27 @@ func (h *leaseHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		if lreq.LeaseTimeToLiveBatchRequest != nil {
+			batchReq := lreq.LeaseTimeToLiveBatchRequest
+			ids := make([]lease.LeaseID, len(batchReq.IDs))
+			for i, id := range batchReq.IDs {
+				ids[i] = lease.LeaseID(id)
+			}
+			// gofail: var beforeLookupWhenForwardLeaseTimeToLiveBatch struct{}
+
+			batchResp, notPrimary := h.l.TTLBatch(ids, batchReq.CriticalTTL, batchReq.WarningTTL)
+			if notPrimary {
+				http.Error(w, lease.ErrNotPrimary.Error(), http.StatusInternalServerError)
+				return
+			}
+			v, err = proto.Marshal(&leasepb.LeaseInternalResponse{LeaseTimeToLiveBatchResponse: batchResp})
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			break
+		}
+
 		// gofail: var beforeLookupWhenForwardLeaseTimeToLive struct{}
 
 		l := h.l.Lookup(lease.LeaseID(lreq.LeaseTimeToLiveRequest.ID))
@@ -275,6 +296,54 @@ func TimeToLiveHTTP(ctx context.Context, id lease.LeaseID, keys bool, url string
 		return nil, fmt.Errorf("lease: TTL id mismatch")
 	}
 	return lresp, nil
+}
+
+// TimeToLiveBatchHTTP retrieves TTL diagnostics for multiple leases from a
+// given primary server.
+func TimeToLiveBatchHTTP(ctx context.Context, req *pb.LeaseTimeToLiveBatchRequest, url string, rt http.RoundTripper) (*pb.LeaseTimeToLiveBatchResponse, error) {
+	// will post lreq protobuf to leader
+	lreq, err := proto.Marshal(&leasepb.LeaseInternalRequest{LeaseTimeToLiveBatchRequest: req})
+	if err != nil {
+		return nil, err
+	}
+
+	httpReq, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(lreq))
+	if err != nil {
+		return nil, err
+	}
+	httpReq.Header.Set("Content-Type", "application/protobuf")
+
+	httpReq = httpReq.WithContext(ctx)
+
+	cc := &http.Client{
+		Transport: rt,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
+	resp, err := cc.Do(httpReq)
+	if err != nil {
+		return nil, err
+	}
+	b, err := readResponse(resp)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode == http.StatusRequestTimeout {
+		return nil, ErrLeaseHTTPTimeout
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("lease: unknown error(%s)", string(b))
+	}
+
+	lresp := &leasepb.LeaseInternalResponse{}
+	if err := proto.Unmarshal(b, lresp); err != nil {
+		return nil, fmt.Errorf(`lease: %w. data = "%s"`, err, string(b))
+	}
+	if lresp.LeaseTimeToLiveBatchResponse == nil {
+		return nil, fmt.Errorf("lease: batch TTL response missing")
+	}
+	return lresp.LeaseTimeToLiveBatchResponse, nil
 }
 
 // maxLeaseHTTPResponseSize bounds how much of a lease HTTP response body

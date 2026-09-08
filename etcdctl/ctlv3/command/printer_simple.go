@@ -124,6 +124,30 @@ func (s *simplePrinter) Leases(resp *v3.LeaseLeasesResponse) {
 	}
 }
 
+func (s *simplePrinter) TimeToLiveBatch(resp *v3.LeaseTimeToLiveBatchResponse) {
+	revision := int64(0)
+	if resp.ResponseHeader != nil {
+		revision = int64(resp.ResponseHeader.Revision)
+	}
+	fmt.Printf("found %d leases at revision %d\n", len(resp.Leases), revision)
+	groupNames := make([]string, 0, len(resp.Groups))
+	for _, g := range resp.Groups {
+		groupNames = append(groupNames, fmt.Sprintf("%s(%d)", g.Name, g.Count))
+	}
+	if len(groupNames) > 0 {
+		fmt.Printf("expiry groups: %s\n", strings.Join(groupNames, ", "))
+	}
+	for _, l := range resp.Leases {
+		switch l.TTL {
+		case -1:
+			fmt.Printf("lease %016x: not found\n", l.ID)
+		default:
+			fmt.Printf("lease %016x: remaining(%ds), granted(%ds), keys(%d), group(%s)\n",
+				l.ID, l.TTL, l.GrantedTTL, l.Keys, l.ExpiryGroup)
+		}
+	}
+}
+
 func (s *simplePrinter) Alarm(resp *v3.AlarmResponse) {
 	r := (*pb.AlarmResponse)(resp)
 	for _, e := range r.GetAlarms() {

@@ -585,6 +585,10 @@ type LeaseOp struct {
 
 	// for TimeToLive
 	attachedKeys bool
+
+	// for TimeToLiveBatch expiry risk groups; zero means the server default
+	criticalTTL int64
+	warningTTL  int64
 }
 
 // LeaseOption configures lease operations.
@@ -599,6 +603,14 @@ func (op *LeaseOp) applyOpts(opts []LeaseOption) {
 // WithAttachedKeys makes TimeToLive list the keys attached to the given lease ID.
 func WithAttachedKeys() LeaseOption {
 	return func(op *LeaseOp) { op.attachedKeys = true }
+}
+
+// WithExpiryRiskThresholds configures the remaining-TTL thresholds in seconds
+// for the "critical" and "warning" expiry groups returned by
+// TimeToLiveBatch. Non-positive values fall back to the server defaults
+// (10s and 60s).
+func WithExpiryRiskThresholds(criticalTTL, warningTTL int64) LeaseOption {
+	return func(op *LeaseOp) { op.criticalTTL, op.warningTTL = criticalTTL, warningTTL }
 }
 
 func toLeaseTimeToLiveRequest(id LeaseID, opts ...LeaseOption) *pb.LeaseTimeToLiveRequest {

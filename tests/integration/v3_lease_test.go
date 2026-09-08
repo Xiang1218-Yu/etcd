@@ -817,6 +817,95 @@ func TestV3GetNonExistLease(t *testing.T) {
 	}
 }
 
+// TestV3LeaseTimeToLiveBatch ensures the read-only batch TTL diagnostics
+// return the sampled revision, remaining TTL, attached key count and
+// expiry group for every requested lease on all members: the leader serves
+// the diagnostics locally while followers forward to the leader, and
+// unknown lease IDs are reported with TTL -1 in the "not_found" group.
+func TestV3LeaseTimeToLiveBatch(t *testing.T) {
+	integration.BeforeTest(t)
+	clus := integration.NewCluster(t, &integration.ClusterConfig{Size: 3})
+	defer clus.Terminate(t)
+
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+
+	lc := integration.ToGRPC(clus.RandClient()).Lease
+	lr1, err := lc.LeaseGrant(ctx, &pb.LeaseGrantRequest{TTL: 300})
+	require.NoError(t, err)
+	lr2, err := lc.LeaseGrant(ctx, &pb.LeaseGrantRequest{TTL: 300})
+	require.NoError(t, err)
+
+	// attach one key to lr1 and two keys to lr2
+	_, err = integration.ToGRPC(clus.RandClient()).KV.Put(ctx, &pb.PutRequest{Key: []byte("k1"), Lease: lr1.ID})
+	require.NoError(t, err)
+	for _, k := range []string{"k2", "k3"} {
+		_, err = integration.ToGRPC(clus.RandClient()).KV.Put(ctx, &pb.PutRequest{Key: []byte(k), Lease: lr2.ID})
+		require.NoError(t, err)
+	}
+
+	const missingID = int64(0x12345678)
+	req := &pb.LeaseTimeToLiveBatchRequest{IDs: []int64{lr2.ID, lr1.ID, missingID}}
+
+	keyCount := map[int64]int64{lr1.ID: 1, lr2.ID: 2}
+	// every member must return consistent diagnostics: the leader computes
+	// them locally and the followers forward the request to the leader.
+	for i, m := range clus.Members {
+		resp, err := integration.ToGRPC(m.Client).Lease.LeaseTimeToLiveBatch(ctx, req)
+		require.NoErrorf(t, err, "member %d", i)
+		require.NotNilf(t, resp.Header, "member %d", i)
+		if resp.Header.Revision == 0 {
+			t.Fatalf("member %d: expected non-zero sampled revision", i)
+		}
+		if len(resp.Leases) != 3 {
+			t.Fatalf("member %d: len(leases) = %d, want 3", i, len(resp.Leases))
+		}
+		// unknown lease is reported with TTL -1 and comes last
+		last := resp.Leases[len(resp.Leases)-1]
+		if last.ID != missingID || last.TTL != -1 || last.ExpiryGroup != "not_found" {
+			t.Fatalf("member %d: unknown lease entry = %+v, want ID %x TTL -1 group not_found", i, last, missingID)
+		}
+		for _, st := range resp.Leases {
+			if st.ID == missingID {
+				continue
+			}
+			if st.GrantedTTL != 300 {
+				t.Errorf("member %d: lease %x grantedTTL = %d, want 300", i, st.ID, st.GrantedTTL)
+			}
+			if st.TTL <= 0 || st.TTL > 300 {
+				t.Errorf("member %d: lease %x remaining TTL = %d, want within (0, 300]", i, st.ID, st.TTL)
+			}
+			if st.Keys != keyCount[st.ID] {
+				t.Errorf("member %d: lease %x keys = %d, want %d", i, st.ID, st.Keys, keyCount[st.ID])
+			}
+			if st.ExpiryGroup != "stable" {
+				t.Errorf("member %d: lease %x group = %q, want stable", i, st.ID, st.ExpiryGroup)
+			}
+		}
+		// groups summarize the diagnostics in urgency order
+		require.NotEmptyf(t, resp.Groups, "member %d", i)
+		groupCount := map[string]int64{}
+		for _, g := range resp.Groups {
+			groupCount[g.Name] = g.Count
+		}
+		if groupCount["stable"] != 2 || groupCount["not_found"] != 1 {
+			t.Errorf("member %d: groups = %v, want stable=2 not_found=1", i, groupCount)
+		}
+	}
+
+	// empty ID list diagnoses all existing leases and has no not_found group
+	allResp, err := lc.LeaseTimeToLiveBatch(ctx, &pb.LeaseTimeToLiveBatchRequest{})
+	require.NoError(t, err)
+	if len(allResp.Leases) < 2 {
+		t.Fatalf("len(leases) = %d, want at least 2 for empty request", len(allResp.Leases))
+	}
+	for _, g := range allResp.Groups {
+		if g.Name == "not_found" {
+			t.Errorf("empty request must not produce a not_found group, got %v", g)
+		}
+	}
+}
+
 // TestV3LeaseSwitch tests a key can be switched from one lease to another.
 func TestV3LeaseSwitch(t *testing.T) {
 	integration.BeforeTest(t)

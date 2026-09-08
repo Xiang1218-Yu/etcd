@@ -224,3 +224,7 @@ func (s *mockLeaseServer) LeaseTimeToLive(context.Context, *pb.LeaseTimeToLiveRe
 func (s *mockLeaseServer) LeaseLeases(context.Context, *pb.LeaseLeasesRequest) (*pb.LeaseLeasesResponse, error) {
 	return &pb.LeaseLeasesResponse{}, nil
 }
+
+func (s *mockLeaseServer) LeaseTimeToLiveBatch(context.Context, *pb.LeaseTimeToLiveBatchRequest) (*pb.LeaseTimeToLiveBatchResponse, error) {
+	return &pb.LeaseTimeToLiveBatchResponse{}, nil
+}
