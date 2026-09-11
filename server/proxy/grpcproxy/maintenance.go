@@ -73,6 +73,10 @@ func (mp *maintenanceProxy) HashKV(ctx context.Context, r *pb.HashKVRequest) (*p
 	return mp.maintenanceClient.HashKV(ctx, r)
 }
 
+func (mp *maintenanceProxy) CompactionPrecheck(ctx context.Context, r *pb.CompactionPrecheckRequest) (*pb.CompactionPrecheckResponse, error) {
+	return mp.maintenanceClient.CompactionPrecheck(ctx, r)
+}
+
 func (mp *maintenanceProxy) Alarm(ctx context.Context, r *pb.AlarmRequest) (*pb.AlarmResponse, error) {
 	return mp.maintenanceClient.Alarm(ctx, r)
 }

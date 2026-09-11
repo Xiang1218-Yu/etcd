@@ -249,6 +249,18 @@ service Maintenance {
     };
   }
 
+  // CompactionPrecheck reports which active watches, in-flight read
+  // transactions and pending linearizable reads still depend on the event
+  // history up to the requested revision, and estimates the largest revision
+  // it is safe to compact to.
+  //
+  // The RPC is strictly read-only: it never compacts, defragments or
+  // modifies any watch. Existing Compact/Defragment RPCs are unaffected.
+  //
+  // It is intentionally gRPC-only and does not provide a grpc-gateway REST
+  // mapping.
+  rpc CompactionPrecheck(CompactionPrecheckRequest) returns (CompactionPrecheckResponse) {}
+
   // Snapshot sends a snapshot of the entire backend from a member over a stream to a client.
   rpc Snapshot(SnapshotRequest) returns (stream SnapshotResponse) {
       option (google.api.http) = {
@@ -1454,4 +1466,84 @@ message RangeStreamResponse {
   //     fields are provided for clients that merge all responses into a
   //     single RangeResponse.
   RangeResponse range_response = 1;
+}
+
+// CompactionPrecheckRequest evaluates the impact of a hypothetical compaction
+// up to the given revision. It is read-only and never triggers compaction.
+message CompactionPrecheckRequest {
+  option (versionpb.etcd_version_msg) = "3.8";
+
+  // revision is the planned compaction revision. Zero means evaluating a
+  // compaction up to the current revision.
+  int64 revision = 1 [(versionpb.etcd_version_field)="3.8"];
+}
+
+enum CompactionDependencySource {
+  option (versionpb.etcd_version_enum) = "3.8";
+
+  COMPACTION_DEPENDENCY_UNKNOWN = 0;
+  // COMPACTION_DEPENDENCY_WATCH is an active watch consuming historical events.
+  COMPACTION_DEPENDENCY_WATCH = 1;
+  // COMPACTION_DEPENDENCY_TXN_READ is an in-flight read transaction (Range/Txn).
+  COMPACTION_DEPENDENCY_TXN_READ = 2;
+  // COMPACTION_DEPENDENCY_LINEARIZABLE_READ is a client waiting for a
+  // linearizable read acknowledgement.
+  COMPACTION_DEPENDENCY_LINEARIZABLE_READ = 3;
+}
+
+enum CompactionRiskLevel {
+  option (versionpb.etcd_version_enum) = "3.8";
+
+  COMPACTION_RISK_UNKNOWN = 0;
+  COMPACTION_RISK_NONE = 1;
+  COMPACTION_RISK_LOW = 2;
+  COMPACTION_RISK_MEDIUM = 3;
+  // COMPACTION_RISK_HIGH means compacting up to the requested revision would
+  // disrupt the consumer, e.g. a watch would receive a compaction response.
+  COMPACTION_RISK_HIGH = 4;
+}
+
+// CompactionDependency describes a single consumer that depends on event
+// history that the planned compaction would remove.
+message CompactionDependency {
+  option (versionpb.etcd_version_msg) = "3.8";
+
+  // source is the kind of the depending consumer.
+  CompactionDependencySource source = 1 [(versionpb.etcd_version_field)="3.8"];
+  // risk is the assessed risk for the planned compaction revision.
+  CompactionRiskLevel risk = 2 [(versionpb.etcd_version_field)="3.8"];
+  // revision is the oldest revision the consumer still depends on.
+  int64 revision = 3 [(versionpb.etcd_version_field)="3.8"];
+  // watch_id is set for watch dependencies.
+  int64 watch_id = 4 [(versionpb.etcd_version_field)="3.8"];
+  // key and range_end identify the watched range; empty for other sources.
+  bytes key = 5 [(versionpb.etcd_version_field)="3.8"];
+  bytes range_end = 6 [(versionpb.etcd_version_field)="3.8"];
+  // blocked is true when compacting up to the requested revision would
+  // disrupt this consumer.
+  bool blocked = 7 [(versionpb.etcd_version_field)="3.8"];
+  // detail carries a human-readable description of the dependency.
+  string detail = 8 [(versionpb.etcd_version_field)="3.8"];
+}
+
+message CompactionPrecheckResponse {
+  option (versionpb.etcd_version_msg) = "3.8";
+
+  ResponseHeader header = 1 [(versionpb.etcd_version_field)="3.8"];
+  // current_revision is the revision of the responding member at check time.
+  int64 current_revision = 2 [(versionpb.etcd_version_field)="3.8"];
+  // compacted_revision is the member's last finished compaction revision.
+  // It is -1 when the member has never compacted.
+  int64 compacted_revision = 3 [(versionpb.etcd_version_field)="3.8"];
+  // planned_revision is the revision the request asked to evaluate.
+  int64 planned_revision = 4 [(versionpb.etcd_version_field)="3.8"];
+  // safe_revision is the largest revision the history can be compacted to
+  // without disrupting any active consumer. It is never lower than
+  // compacted_revision; when it equals compacted_revision no additional
+  // history can be reclaimed safely.
+  int64 safe_revision = 5 [(versionpb.etcd_version_field)="3.8"];
+  // max_risk is the highest risk observed across all dependencies.
+  CompactionRiskLevel max_risk = 6 [(versionpb.etcd_version_field)="3.8"];
+  // dependencies lists the active consumers depending on the history.
+  repeated CompactionDependency dependencies = 7 [(versionpb.etcd_version_field)="3.8"];
 }

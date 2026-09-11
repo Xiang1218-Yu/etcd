@@ -79,6 +79,11 @@ type store struct {
 
 	lg     *zap.Logger
 	hashes HashStorage
+
+	// activeReadTxns tracks read transactions that are currently open.
+	// It is only used by the read-only compaction precheck.
+	activeReadTxnsMu sync.Mutex
+	activeReadTxns   map[*storeTxnRead]readTxnInfo
 }
 
 // NewStore returns a new store. It is useful to create a store inside
@@ -108,7 +113,8 @@ func NewStore(lg *zap.Logger, b backend.Backend, le lease.Lessor, cfg StoreConfi
 
 		stopc: make(chan struct{}),
 
-		lg: lg,
+		lg:             lg,
+		activeReadTxns: make(map[*storeTxnRead]readTxnInfo),
 	}
 	s.hashes = NewHashStorage(lg, s)
 	s.ReadView = &readView{s}

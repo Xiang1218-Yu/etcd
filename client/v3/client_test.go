@@ -506,6 +506,10 @@ func (mm mockMaintenance) Downgrade(ctx context.Context, action DowngradeAction,
 	return nil, nil
 }
 
+func (mm mockMaintenance) CompactionPrecheck(ctx context.Context, endpoint string, rev int64) (*CompactionPrecheckResponse, error) {
+	return nil, nil
+}
+
 type mockFailingAuthServer struct {
 	etcdserverpb.UnimplementedAuthServer
 }

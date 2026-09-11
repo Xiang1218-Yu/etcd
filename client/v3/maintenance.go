@@ -27,15 +27,34 @@ import (
 )
 
 type (
-	DefragmentResponse pb.DefragmentResponse
-	AlarmResponse      pb.AlarmResponse
-	AlarmMember        pb.AlarmMember
-	StatusResponse     pb.StatusResponse
-	HashKVResponse     pb.HashKVResponse
-	MoveLeaderResponse pb.MoveLeaderResponse
-	DowngradeResponse  pb.DowngradeResponse
+	DefragmentResponse         pb.DefragmentResponse
+	AlarmResponse              pb.AlarmResponse
+	AlarmMember                pb.AlarmMember
+	StatusResponse             pb.StatusResponse
+	HashKVResponse             pb.HashKVResponse
+	MoveLeaderResponse         pb.MoveLeaderResponse
+	DowngradeResponse          pb.DowngradeResponse
+	CompactionPrecheckResponse = pb.CompactionPrecheckResponse
+	CompactionDependency       = pb.CompactionDependency
+	CompactionDependencySource = pb.CompactionDependencySource
+	CompactionRiskLevel        = pb.CompactionRiskLevel
 
 	DowngradeAction pb.DowngradeRequest_DowngradeAction
+)
+
+const (
+	CompactionDependencyUnknown          = CompactionDependencySource(pb.CompactionDependencySource_COMPACTION_DEPENDENCY_UNKNOWN)
+	CompactionDependencyWatch            = CompactionDependencySource(pb.CompactionDependencySource_COMPACTION_DEPENDENCY_WATCH)
+	CompactionDependencyTxnRead          = CompactionDependencySource(pb.CompactionDependencySource_COMPACTION_DEPENDENCY_TXN_READ)
+	CompactionDependencyLinearizableRead = CompactionDependencySource(pb.CompactionDependencySource_COMPACTION_DEPENDENCY_LINEARIZABLE_READ)
+)
+
+const (
+	CompactionRiskUnknown = CompactionRiskLevel(pb.CompactionRiskLevel_COMPACTION_RISK_UNKNOWN)
+	CompactionRiskNone    = CompactionRiskLevel(pb.CompactionRiskLevel_COMPACTION_RISK_NONE)
+	CompactionRiskLow     = CompactionRiskLevel(pb.CompactionRiskLevel_COMPACTION_RISK_LOW)
+	CompactionRiskMedium  = CompactionRiskLevel(pb.CompactionRiskLevel_COMPACTION_RISK_MEDIUM)
+	CompactionRiskHigh    = CompactionRiskLevel(pb.CompactionRiskLevel_COMPACTION_RISK_HIGH)
 )
 
 const (
@@ -87,6 +106,16 @@ type Maintenance interface {
 	// on the cluster version.
 	// Supported since etcd 3.5.
 	Downgrade(ctx context.Context, action DowngradeAction, version string) (*DowngradeResponse, error)
+
+	// CompactionPrecheck reports which active watches, in-flight read
+	// transactions and pending linearizable reads on the given endpoint still
+	// depend on the event history up to rev, and estimates the largest
+	// revision it is safe to compact to. rev of zero means checking against
+	// the current revision.
+	//
+	// The call is strictly read-only: it never compacts or modifies any
+	// watch. Supported since etcd 3.8.
+	CompactionPrecheck(ctx context.Context, endpoint string, rev int64) (*CompactionPrecheckResponse, error)
 }
 
 // SnapshotResponse is aggregated response from the snapshot stream.
@@ -225,6 +254,19 @@ func (m *maintenance) HashKV(ctx context.Context, endpoint string, rev int64) (*
 		return nil, ContextError(ctx, err)
 	}
 	return (*HashKVResponse)(resp), nil
+}
+
+func (m *maintenance) CompactionPrecheck(ctx context.Context, endpoint string, rev int64) (*CompactionPrecheckResponse, error) {
+	remote, cancel, err := m.dial(endpoint)
+	if err != nil {
+		return nil, ContextError(ctx, err)
+	}
+	defer cancel()
+	resp, err := remote.CompactionPrecheck(ctx, &pb.CompactionPrecheckRequest{Revision: rev}, m.callOpts...)
+	if err != nil {
+		return nil, ContextError(ctx, err)
+	}
+	return (*CompactionPrecheckResponse)(resp), nil
 }
 
 func (m *maintenance) SnapshotWithVersion(ctx context.Context) (*SnapshotResponse, error) {

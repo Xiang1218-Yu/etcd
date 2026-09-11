@@ -217,6 +217,10 @@ func (rmc *retryMaintenanceClient) HashKV(ctx context.Context, in *pb.HashKVRequ
 	return rmc.mc.HashKV(ctx, in, append(opts, withRepeatablePolicy())...)
 }
 
+func (rmc *retryMaintenanceClient) CompactionPrecheck(ctx context.Context, in *pb.CompactionPrecheckRequest, opts ...grpc.CallOption) (resp *pb.CompactionPrecheckResponse, err error) {
+	return rmc.mc.CompactionPrecheck(ctx, in, append(opts, withRepeatablePolicy())...)
+}
+
 func (rmc *retryMaintenanceClient) Snapshot(ctx context.Context, in *pb.SnapshotRequest, opts ...grpc.CallOption) (stream pb.Maintenance_SnapshotClient, err error) {
 	return rmc.mc.Snapshot(ctx, in, append(opts, withRepeatablePolicy())...)
 }

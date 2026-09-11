@@ -989,14 +989,15 @@ var Cluster_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	Maintenance_Alarm_FullMethodName      = "/etcdserverpb.Maintenance/Alarm"
-	Maintenance_Status_FullMethodName     = "/etcdserverpb.Maintenance/Status"
-	Maintenance_Defragment_FullMethodName = "/etcdserverpb.Maintenance/Defragment"
-	Maintenance_Hash_FullMethodName       = "/etcdserverpb.Maintenance/Hash"
-	Maintenance_HashKV_FullMethodName     = "/etcdserverpb.Maintenance/HashKV"
-	Maintenance_Snapshot_FullMethodName   = "/etcdserverpb.Maintenance/Snapshot"
-	Maintenance_MoveLeader_FullMethodName = "/etcdserverpb.Maintenance/MoveLeader"
-	Maintenance_Downgrade_FullMethodName  = "/etcdserverpb.Maintenance/Downgrade"
+	Maintenance_Alarm_FullMethodName              = "/etcdserverpb.Maintenance/Alarm"
+	Maintenance_Status_FullMethodName             = "/etcdserverpb.Maintenance/Status"
+	Maintenance_Defragment_FullMethodName         = "/etcdserverpb.Maintenance/Defragment"
+	Maintenance_Hash_FullMethodName               = "/etcdserverpb.Maintenance/Hash"
+	Maintenance_HashKV_FullMethodName             = "/etcdserverpb.Maintenance/HashKV"
+	Maintenance_CompactionPrecheck_FullMethodName = "/etcdserverpb.Maintenance/CompactionPrecheck"
+	Maintenance_Snapshot_FullMethodName           = "/etcdserverpb.Maintenance/Snapshot"
+	Maintenance_MoveLeader_FullMethodName         = "/etcdserverpb.Maintenance/MoveLeader"
+	Maintenance_Downgrade_FullMethodName          = "/etcdserverpb.Maintenance/Downgrade"
 )
 
 // MaintenanceClient is the client API for Maintenance service.
@@ -1019,6 +1020,17 @@ type MaintenanceClient interface {
 	// HashKV computes the hash of all MVCC keys up to a given revision.
 	// It only iterates "key" bucket in backend storage.
 	HashKV(ctx context.Context, in *HashKVRequest, opts ...grpc.CallOption) (*HashKVResponse, error)
+	// CompactionPrecheck reports which active watches, in-flight read
+	// transactions and pending linearizable reads still depend on the event
+	// history up to the requested revision, and estimates the largest revision
+	// it is safe to compact to.
+	//
+	// The RPC is strictly read-only: it never compacts, defragments or
+	// modifies any watch. Existing Compact/Defragment RPCs are unaffected.
+	//
+	// It is intentionally gRPC-only and does not provide a grpc-gateway REST
+	// mapping.
+	CompactionPrecheck(ctx context.Context, in *CompactionPrecheckRequest, opts ...grpc.CallOption) (*CompactionPrecheckResponse, error)
 	// Snapshot sends a snapshot of the entire backend from a member over a stream to a client.
 	Snapshot(ctx context.Context, in *SnapshotRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[SnapshotResponse], error)
 	// MoveLeader requests current leader node to transfer its leadership to transferee.
@@ -1087,6 +1099,16 @@ func (c *maintenanceClient) HashKV(ctx context.Context, in *HashKVRequest, opts 
 	return out, nil
 }
 
+func (c *maintenanceClient) CompactionPrecheck(ctx context.Context, in *CompactionPrecheckRequest, opts ...grpc.CallOption) (*CompactionPrecheckResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CompactionPrecheckResponse)
+	err := c.cc.Invoke(ctx, Maintenance_CompactionPrecheck_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *maintenanceClient) Snapshot(ctx context.Context, in *SnapshotRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[SnapshotResponse], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	stream, err := c.cc.NewStream(ctx, &Maintenance_ServiceDesc.Streams[0], Maintenance_Snapshot_FullMethodName, cOpts...)
@@ -1146,6 +1168,17 @@ type MaintenanceServer interface {
 	// HashKV computes the hash of all MVCC keys up to a given revision.
 	// It only iterates "key" bucket in backend storage.
 	HashKV(context.Context, *HashKVRequest) (*HashKVResponse, error)
+	// CompactionPrecheck reports which active watches, in-flight read
+	// transactions and pending linearizable reads still depend on the event
+	// history up to the requested revision, and estimates the largest revision
+	// it is safe to compact to.
+	//
+	// The RPC is strictly read-only: it never compacts, defragments or
+	// modifies any watch. Existing Compact/Defragment RPCs are unaffected.
+	//
+	// It is intentionally gRPC-only and does not provide a grpc-gateway REST
+	// mapping.
+	CompactionPrecheck(context.Context, *CompactionPrecheckRequest) (*CompactionPrecheckResponse, error)
 	// Snapshot sends a snapshot of the entire backend from a member over a stream to a client.
 	Snapshot(*SnapshotRequest, grpc.ServerStreamingServer[SnapshotResponse]) error
 	// MoveLeader requests current leader node to transfer its leadership to transferee.
@@ -1178,6 +1211,9 @@ func (UnimplementedMaintenanceServer) Hash(context.Context, *HashRequest) (*Hash
 }
 func (UnimplementedMaintenanceServer) HashKV(context.Context, *HashKVRequest) (*HashKVResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method HashKV not implemented")
+}
+func (UnimplementedMaintenanceServer) CompactionPrecheck(context.Context, *CompactionPrecheckRequest) (*CompactionPrecheckResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CompactionPrecheck not implemented")
 }
 func (UnimplementedMaintenanceServer) Snapshot(*SnapshotRequest, grpc.ServerStreamingServer[SnapshotResponse]) error {
 	return status.Error(codes.Unimplemented, "method Snapshot not implemented")
@@ -1299,6 +1335,24 @@ func _Maintenance_HashKV_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Maintenance_CompactionPrecheck_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CompactionPrecheckRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MaintenanceServer).CompactionPrecheck(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Maintenance_CompactionPrecheck_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MaintenanceServer).CompactionPrecheck(ctx, req.(*CompactionPrecheckRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Maintenance_Snapshot_Handler(srv interface{}, stream grpc.ServerStream) error {
 	m := new(SnapshotRequest)
 	if err := stream.RecvMsg(m); err != nil {
@@ -1372,6 +1426,10 @@ var Maintenance_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "HashKV",
 			Handler:    _Maintenance_HashKV_Handler,
+		},
+		{
+			MethodName: "CompactionPrecheck",
+			Handler:    _Maintenance_CompactionPrecheck_Handler,
 		},
 		{
 			MethodName: "MoveLeader",

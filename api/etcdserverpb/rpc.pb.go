@@ -76,6 +76,119 @@ func (AlarmType) EnumDescriptor() ([]byte, []int) {
 	return file_rpc_proto_rawDescGZIP(), []int{0}
 }
 
+type CompactionDependencySource int32
+
+const (
+	CompactionDependencySource_COMPACTION_DEPENDENCY_UNKNOWN CompactionDependencySource = 0
+	// COMPACTION_DEPENDENCY_WATCH is an active watch consuming historical events.
+	CompactionDependencySource_COMPACTION_DEPENDENCY_WATCH CompactionDependencySource = 1
+	// COMPACTION_DEPENDENCY_TXN_READ is an in-flight read transaction (Range/Txn).
+	CompactionDependencySource_COMPACTION_DEPENDENCY_TXN_READ CompactionDependencySource = 2
+	// COMPACTION_DEPENDENCY_LINEARIZABLE_READ is a client waiting for a
+	// linearizable read acknowledgement.
+	CompactionDependencySource_COMPACTION_DEPENDENCY_LINEARIZABLE_READ CompactionDependencySource = 3
+)
+
+// Enum value maps for CompactionDependencySource.
+var (
+	CompactionDependencySource_name = map[int32]string{
+		0: "COMPACTION_DEPENDENCY_UNKNOWN",
+		1: "COMPACTION_DEPENDENCY_WATCH",
+		2: "COMPACTION_DEPENDENCY_TXN_READ",
+		3: "COMPACTION_DEPENDENCY_LINEARIZABLE_READ",
+	}
+	CompactionDependencySource_value = map[string]int32{
+		"COMPACTION_DEPENDENCY_UNKNOWN":           0,
+		"COMPACTION_DEPENDENCY_WATCH":             1,
+		"COMPACTION_DEPENDENCY_TXN_READ":          2,
+		"COMPACTION_DEPENDENCY_LINEARIZABLE_READ": 3,
+	}
+)
+
+func (x CompactionDependencySource) Enum() *CompactionDependencySource {
+	p := new(CompactionDependencySource)
+	*p = x
+	return p
+}
+
+func (x CompactionDependencySource) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CompactionDependencySource) Descriptor() protoreflect.EnumDescriptor {
+	return file_rpc_proto_enumTypes[1].Descriptor()
+}
+
+func (CompactionDependencySource) Type() protoreflect.EnumType {
+	return &file_rpc_proto_enumTypes[1]
+}
+
+func (x CompactionDependencySource) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CompactionDependencySource.Descriptor instead.
+func (CompactionDependencySource) EnumDescriptor() ([]byte, []int) {
+	return file_rpc_proto_rawDescGZIP(), []int{1}
+}
+
+type CompactionRiskLevel int32
+
+const (
+	CompactionRiskLevel_COMPACTION_RISK_UNKNOWN CompactionRiskLevel = 0
+	CompactionRiskLevel_COMPACTION_RISK_NONE    CompactionRiskLevel = 1
+	CompactionRiskLevel_COMPACTION_RISK_LOW     CompactionRiskLevel = 2
+	CompactionRiskLevel_COMPACTION_RISK_MEDIUM  CompactionRiskLevel = 3
+	// COMPACTION_RISK_HIGH means compacting up to the requested revision would
+	// disrupt the consumer, e.g. a watch would receive a compaction response.
+	CompactionRiskLevel_COMPACTION_RISK_HIGH CompactionRiskLevel = 4
+)
+
+// Enum value maps for CompactionRiskLevel.
+var (
+	CompactionRiskLevel_name = map[int32]string{
+		0: "COMPACTION_RISK_UNKNOWN",
+		1: "COMPACTION_RISK_NONE",
+		2: "COMPACTION_RISK_LOW",
+		3: "COMPACTION_RISK_MEDIUM",
+		4: "COMPACTION_RISK_HIGH",
+	}
+	CompactionRiskLevel_value = map[string]int32{
+		"COMPACTION_RISK_UNKNOWN": 0,
+		"COMPACTION_RISK_NONE":    1,
+		"COMPACTION_RISK_LOW":     2,
+		"COMPACTION_RISK_MEDIUM":  3,
+		"COMPACTION_RISK_HIGH":    4,
+	}
+)
+
+func (x CompactionRiskLevel) Enum() *CompactionRiskLevel {
+	p := new(CompactionRiskLevel)
+	*p = x
+	return p
+}
+
+func (x CompactionRiskLevel) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CompactionRiskLevel) Descriptor() protoreflect.EnumDescriptor {
+	return file_rpc_proto_enumTypes[2].Descriptor()
+}
+
+func (CompactionRiskLevel) Type() protoreflect.EnumType {
+	return &file_rpc_proto_enumTypes[2]
+}
+
+func (x CompactionRiskLevel) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CompactionRiskLevel.Descriptor instead.
+func (CompactionRiskLevel) EnumDescriptor() ([]byte, []int) {
+	return file_rpc_proto_rawDescGZIP(), []int{2}
+}
+
 type RangeRequest_SortOrder int32
 
 const (
@@ -109,11 +222,11 @@ func (x RangeRequest_SortOrder) String() string {
 }
 
 func (RangeRequest_SortOrder) Descriptor() protoreflect.EnumDescriptor {
-	return file_rpc_proto_enumTypes[1].Descriptor()
+	return file_rpc_proto_enumTypes[3].Descriptor()
 }
 
 func (RangeRequest_SortOrder) Type() protoreflect.EnumType {
-	return &file_rpc_proto_enumTypes[1]
+	return &file_rpc_proto_enumTypes[3]
 }
 
 func (x RangeRequest_SortOrder) Number() protoreflect.EnumNumber {
@@ -164,11 +277,11 @@ func (x RangeRequest_SortTarget) String() string {
 }
 
 func (RangeRequest_SortTarget) Descriptor() protoreflect.EnumDescriptor {
-	return file_rpc_proto_enumTypes[2].Descriptor()
+	return file_rpc_proto_enumTypes[4].Descriptor()
 }
 
 func (RangeRequest_SortTarget) Type() protoreflect.EnumType {
-	return &file_rpc_proto_enumTypes[2]
+	return &file_rpc_proto_enumTypes[4]
 }
 
 func (x RangeRequest_SortTarget) Number() protoreflect.EnumNumber {
@@ -216,11 +329,11 @@ func (x Compare_CompareResult) String() string {
 }
 
 func (Compare_CompareResult) Descriptor() protoreflect.EnumDescriptor {
-	return file_rpc_proto_enumTypes[3].Descriptor()
+	return file_rpc_proto_enumTypes[5].Descriptor()
 }
 
 func (Compare_CompareResult) Type() protoreflect.EnumType {
-	return &file_rpc_proto_enumTypes[3]
+	return &file_rpc_proto_enumTypes[5]
 }
 
 func (x Compare_CompareResult) Number() protoreflect.EnumNumber {
@@ -271,11 +384,11 @@ func (x Compare_CompareTarget) String() string {
 }
 
 func (Compare_CompareTarget) Descriptor() protoreflect.EnumDescriptor {
-	return file_rpc_proto_enumTypes[4].Descriptor()
+	return file_rpc_proto_enumTypes[6].Descriptor()
 }
 
 func (Compare_CompareTarget) Type() protoreflect.EnumType {
-	return &file_rpc_proto_enumTypes[4]
+	return &file_rpc_proto_enumTypes[6]
 }
 
 func (x Compare_CompareTarget) Number() protoreflect.EnumNumber {
@@ -319,11 +432,11 @@ func (x WatchCreateRequest_FilterType) String() string {
 }
 
 func (WatchCreateRequest_FilterType) Descriptor() protoreflect.EnumDescriptor {
-	return file_rpc_proto_enumTypes[5].Descriptor()
+	return file_rpc_proto_enumTypes[7].Descriptor()
 }
 
 func (WatchCreateRequest_FilterType) Type() protoreflect.EnumType {
-	return &file_rpc_proto_enumTypes[5]
+	return &file_rpc_proto_enumTypes[7]
 }
 
 func (x WatchCreateRequest_FilterType) Number() protoreflect.EnumNumber {
@@ -368,11 +481,11 @@ func (x AlarmRequest_AlarmAction) String() string {
 }
 
 func (AlarmRequest_AlarmAction) Descriptor() protoreflect.EnumDescriptor {
-	return file_rpc_proto_enumTypes[6].Descriptor()
+	return file_rpc_proto_enumTypes[8].Descriptor()
 }
 
 func (AlarmRequest_AlarmAction) Type() protoreflect.EnumType {
-	return &file_rpc_proto_enumTypes[6]
+	return &file_rpc_proto_enumTypes[8]
 }
 
 func (x AlarmRequest_AlarmAction) Number() protoreflect.EnumNumber {
@@ -417,11 +530,11 @@ func (x DowngradeRequest_DowngradeAction) String() string {
 }
 
 func (DowngradeRequest_DowngradeAction) Descriptor() protoreflect.EnumDescriptor {
-	return file_rpc_proto_enumTypes[7].Descriptor()
+	return file_rpc_proto_enumTypes[9].Descriptor()
 }
 
 func (DowngradeRequest_DowngradeAction) Type() protoreflect.EnumType {
-	return &file_rpc_proto_enumTypes[7]
+	return &file_rpc_proto_enumTypes[9]
 }
 
 func (x DowngradeRequest_DowngradeAction) Number() protoreflect.EnumNumber {
@@ -6150,6 +6263,266 @@ func (x *RangeStreamResponse) GetRangeResponse() *RangeResponse {
 	return nil
 }
 
+// CompactionPrecheckRequest evaluates the impact of a hypothetical compaction
+// up to the given revision. It is read-only and never triggers compaction.
+type CompactionPrecheckRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// revision is the planned compaction revision. Zero means evaluating a
+	// compaction up to the current revision.
+	Revision      int64 `protobuf:"varint,1,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompactionPrecheckRequest) Reset() {
+	*x = CompactionPrecheckRequest{}
+	mi := &file_rpc_proto_msgTypes[98]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompactionPrecheckRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompactionPrecheckRequest) ProtoMessage() {}
+
+func (x *CompactionPrecheckRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_rpc_proto_msgTypes[98]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompactionPrecheckRequest.ProtoReflect.Descriptor instead.
+func (*CompactionPrecheckRequest) Descriptor() ([]byte, []int) {
+	return file_rpc_proto_rawDescGZIP(), []int{98}
+}
+
+func (x *CompactionPrecheckRequest) GetRevision() int64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+// CompactionDependency describes a single consumer that depends on event
+// history that the planned compaction would remove.
+type CompactionDependency struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// source is the kind of the depending consumer.
+	Source CompactionDependencySource `protobuf:"varint,1,opt,name=source,proto3,enum=etcdserverpb.CompactionDependencySource" json:"source,omitempty"`
+	// risk is the assessed risk for the planned compaction revision.
+	Risk CompactionRiskLevel `protobuf:"varint,2,opt,name=risk,proto3,enum=etcdserverpb.CompactionRiskLevel" json:"risk,omitempty"`
+	// revision is the oldest revision the consumer still depends on.
+	Revision int64 `protobuf:"varint,3,opt,name=revision,proto3" json:"revision,omitempty"`
+	// watch_id is set for watch dependencies.
+	WatchId int64 `protobuf:"varint,4,opt,name=watch_id,json=watchId,proto3" json:"watch_id,omitempty"`
+	// key and range_end identify the watched range; empty for other sources.
+	Key      []byte `protobuf:"bytes,5,opt,name=key,proto3" json:"key,omitempty"`
+	RangeEnd []byte `protobuf:"bytes,6,opt,name=range_end,json=rangeEnd,proto3" json:"range_end,omitempty"`
+	// blocked is true when compacting up to the requested revision would
+	// disrupt this consumer.
+	Blocked bool `protobuf:"varint,7,opt,name=blocked,proto3" json:"blocked,omitempty"`
+	// detail carries a human-readable description of the dependency.
+	Detail        string `protobuf:"bytes,8,opt,name=detail,proto3" json:"detail,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompactionDependency) Reset() {
+	*x = CompactionDependency{}
+	mi := &file_rpc_proto_msgTypes[99]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompactionDependency) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompactionDependency) ProtoMessage() {}
+
+func (x *CompactionDependency) ProtoReflect() protoreflect.Message {
+	mi := &file_rpc_proto_msgTypes[99]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompactionDependency.ProtoReflect.Descriptor instead.
+func (*CompactionDependency) Descriptor() ([]byte, []int) {
+	return file_rpc_proto_rawDescGZIP(), []int{99}
+}
+
+func (x *CompactionDependency) GetSource() CompactionDependencySource {
+	if x != nil {
+		return x.Source
+	}
+	return CompactionDependencySource_COMPACTION_DEPENDENCY_UNKNOWN
+}
+
+func (x *CompactionDependency) GetRisk() CompactionRiskLevel {
+	if x != nil {
+		return x.Risk
+	}
+	return CompactionRiskLevel_COMPACTION_RISK_UNKNOWN
+}
+
+func (x *CompactionDependency) GetRevision() int64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+func (x *CompactionDependency) GetWatchId() int64 {
+	if x != nil {
+		return x.WatchId
+	}
+	return 0
+}
+
+func (x *CompactionDependency) GetKey() []byte {
+	if x != nil {
+		return x.Key
+	}
+	return nil
+}
+
+func (x *CompactionDependency) GetRangeEnd() []byte {
+	if x != nil {
+		return x.RangeEnd
+	}
+	return nil
+}
+
+func (x *CompactionDependency) GetBlocked() bool {
+	if x != nil {
+		return x.Blocked
+	}
+	return false
+}
+
+func (x *CompactionDependency) GetDetail() string {
+	if x != nil {
+		return x.Detail
+	}
+	return ""
+}
+
+type CompactionPrecheckResponse struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Header *ResponseHeader        `protobuf:"bytes,1,opt,name=header,proto3" json:"header,omitempty"`
+	// current_revision is the revision of the responding member at check time.
+	CurrentRevision int64 `protobuf:"varint,2,opt,name=current_revision,json=currentRevision,proto3" json:"current_revision,omitempty"`
+	// compacted_revision is the member's last finished compaction revision.
+	// It is -1 when the member has never compacted.
+	CompactedRevision int64 `protobuf:"varint,3,opt,name=compacted_revision,json=compactedRevision,proto3" json:"compacted_revision,omitempty"`
+	// planned_revision is the revision the request asked to evaluate.
+	PlannedRevision int64 `protobuf:"varint,4,opt,name=planned_revision,json=plannedRevision,proto3" json:"planned_revision,omitempty"`
+	// safe_revision is the largest revision the history can be compacted to
+	// without disrupting any active consumer. It is never lower than
+	// compacted_revision; when it equals compacted_revision no additional
+	// history can be reclaimed safely.
+	SafeRevision int64 `protobuf:"varint,5,opt,name=safe_revision,json=safeRevision,proto3" json:"safe_revision,omitempty"`
+	// max_risk is the highest risk observed across all dependencies.
+	MaxRisk CompactionRiskLevel `protobuf:"varint,6,opt,name=max_risk,json=maxRisk,proto3,enum=etcdserverpb.CompactionRiskLevel" json:"max_risk,omitempty"`
+	// dependencies lists the active consumers depending on the history.
+	Dependencies  []*CompactionDependency `protobuf:"bytes,7,rep,name=dependencies,proto3" json:"dependencies,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompactionPrecheckResponse) Reset() {
+	*x = CompactionPrecheckResponse{}
+	mi := &file_rpc_proto_msgTypes[100]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompactionPrecheckResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompactionPrecheckResponse) ProtoMessage() {}
+
+func (x *CompactionPrecheckResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_rpc_proto_msgTypes[100]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompactionPrecheckResponse.ProtoReflect.Descriptor instead.
+func (*CompactionPrecheckResponse) Descriptor() ([]byte, []int) {
+	return file_rpc_proto_rawDescGZIP(), []int{100}
+}
+
+func (x *CompactionPrecheckResponse) GetHeader() *ResponseHeader {
+	if x != nil {
+		return x.Header
+	}
+	return nil
+}
+
+func (x *CompactionPrecheckResponse) GetCurrentRevision() int64 {
+	if x != nil {
+		return x.CurrentRevision
+	}
+	return 0
+}
+
+func (x *CompactionPrecheckResponse) GetCompactedRevision() int64 {
+	if x != nil {
+		return x.CompactedRevision
+	}
+	return 0
+}
+
+func (x *CompactionPrecheckResponse) GetPlannedRevision() int64 {
+	if x != nil {
+		return x.PlannedRevision
+	}
+	return 0
+}
+
+func (x *CompactionPrecheckResponse) GetSafeRevision() int64 {
+	if x != nil {
+		return x.SafeRevision
+	}
+	return 0
+}
+
+func (x *CompactionPrecheckResponse) GetMaxRisk() CompactionRiskLevel {
+	if x != nil {
+		return x.MaxRisk
+	}
+	return CompactionRiskLevel_COMPACTION_RISK_UNKNOWN
+}
+
+func (x *CompactionPrecheckResponse) GetDependencies() []*CompactionDependency {
+	if x != nil {
+		return x.Dependencies
+	}
+	return nil
+}
+
 var File_rpc_proto protoreflect.FileDescriptor
 
 const file_rpc_proto_rawDesc = "" +
@@ -6531,11 +6904,41 @@ const file_rpc_proto_rawDesc = "" +
 	" AuthRoleRevokePermissionResponse\x124\n" +
 	"\x06header\x18\x01 \x01(\v2\x1c.etcdserverpb.ResponseHeaderR\x06header:\a\x82\xb5\x18\x033.0\"b\n" +
 	"\x13RangeStreamResponse\x12B\n" +
-	"\x0erange_response\x18\x01 \x01(\v2\x1b.etcdserverpb.RangeResponseR\rrangeResponse:\a\x82\xb5\x18\x033.7*A\n" +
+	"\x0erange_response\x18\x01 \x01(\v2\x1b.etcdserverpb.RangeResponseR\rrangeResponse:\a\x82\xb5\x18\x033.7\"I\n" +
+	"\x19CompactionPrecheckRequest\x12#\n" +
+	"\brevision\x18\x01 \x01(\x03B\a\x8a\xb5\x18\x033.8R\brevision:\a\x82\xb5\x18\x033.8\"\xf8\x02\n" +
+	"\x14CompactionDependency\x12I\n" +
+	"\x06source\x18\x01 \x01(\x0e2(.etcdserverpb.CompactionDependencySourceB\a\x8a\xb5\x18\x033.8R\x06source\x12>\n" +
+	"\x04risk\x18\x02 \x01(\x0e2!.etcdserverpb.CompactionRiskLevelB\a\x8a\xb5\x18\x033.8R\x04risk\x12#\n" +
+	"\brevision\x18\x03 \x01(\x03B\a\x8a\xb5\x18\x033.8R\brevision\x12\"\n" +
+	"\bwatch_id\x18\x04 \x01(\x03B\a\x8a\xb5\x18\x033.8R\awatchId\x12\x19\n" +
+	"\x03key\x18\x05 \x01(\fB\a\x8a\xb5\x18\x033.8R\x03key\x12$\n" +
+	"\trange_end\x18\x06 \x01(\fB\a\x8a\xb5\x18\x033.8R\brangeEnd\x12!\n" +
+	"\ablocked\x18\a \x01(\bB\a\x8a\xb5\x18\x033.8R\ablocked\x12\x1f\n" +
+	"\x06detail\x18\b \x01(\tB\a\x8a\xb5\x18\x033.8R\x06detail:\a\x82\xb5\x18\x033.8\"\xca\x03\n" +
+	"\x1aCompactionPrecheckResponse\x12=\n" +
+	"\x06header\x18\x01 \x01(\v2\x1c.etcdserverpb.ResponseHeaderB\a\x8a\xb5\x18\x033.8R\x06header\x122\n" +
+	"\x10current_revision\x18\x02 \x01(\x03B\a\x8a\xb5\x18\x033.8R\x0fcurrentRevision\x126\n" +
+	"\x12compacted_revision\x18\x03 \x01(\x03B\a\x8a\xb5\x18\x033.8R\x11compactedRevision\x122\n" +
+	"\x10planned_revision\x18\x04 \x01(\x03B\a\x8a\xb5\x18\x033.8R\x0fplannedRevision\x12,\n" +
+	"\rsafe_revision\x18\x05 \x01(\x03B\a\x8a\xb5\x18\x033.8R\fsafeRevision\x12E\n" +
+	"\bmax_risk\x18\x06 \x01(\x0e2!.etcdserverpb.CompactionRiskLevelB\a\x8a\xb5\x18\x033.8R\amaxRisk\x12O\n" +
+	"\fdependencies\x18\a \x03(\v2\".etcdserverpb.CompactionDependencyB\a\x8a\xb5\x18\x033.8R\fdependencies:\a\x82\xb5\x18\x033.8*A\n" +
 	"\tAlarmType\x12\b\n" +
 	"\x04NONE\x10\x00\x12\v\n" +
 	"\aNOSPACE\x10\x01\x12\x14\n" +
-	"\aCORRUPT\x10\x02\x1a\a\x9a\xb5\x18\x033.3\x1a\a\x92\xb5\x18\x033.02\xb6\x04\n" +
+	"\aCORRUPT\x10\x02\x1a\a\x9a\xb5\x18\x033.3\x1a\a\x92\xb5\x18\x033.0*\xba\x01\n" +
+	"\x1aCompactionDependencySource\x12!\n" +
+	"\x1dCOMPACTION_DEPENDENCY_UNKNOWN\x10\x00\x12\x1f\n" +
+	"\x1bCOMPACTION_DEPENDENCY_WATCH\x10\x01\x12\"\n" +
+	"\x1eCOMPACTION_DEPENDENCY_TXN_READ\x10\x02\x12+\n" +
+	"'COMPACTION_DEPENDENCY_LINEARIZABLE_READ\x10\x03\x1a\a\x92\xb5\x18\x033.8*\xa4\x01\n" +
+	"\x13CompactionRiskLevel\x12\x1b\n" +
+	"\x17COMPACTION_RISK_UNKNOWN\x10\x00\x12\x18\n" +
+	"\x14COMPACTION_RISK_NONE\x10\x01\x12\x17\n" +
+	"\x13COMPACTION_RISK_LOW\x10\x02\x12\x1a\n" +
+	"\x16COMPACTION_RISK_MEDIUM\x10\x03\x12\x18\n" +
+	"\x14COMPACTION_RISK_HIGH\x10\x04\x1a\a\x92\xb5\x18\x033.82\xb6\x04\n" +
 	"\x02KV\x12Y\n" +
 	"\x05Range\x12\x1a.etcdserverpb.RangeRequest\x1a\x1b.etcdserverpb.RangeResponse\"\x17\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/v3/kv/range\x12P\n" +
 	"\vRangeStream\x12\x1a.etcdserverpb.RangeRequest\x1a!.etcdserverpb.RangeStreamResponse\"\x000\x01\x12Q\n" +
@@ -6560,14 +6963,15 @@ const file_rpc_proto_rawDesc = "" +
 	"\fMemberUpdate\x12!.etcdserverpb.MemberUpdateRequest\x1a\".etcdserverpb.MemberUpdateResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v3/cluster/member/update\x12s\n" +
 	"\n" +
 	"MemberList\x12\x1f.etcdserverpb.MemberListRequest\x1a .etcdserverpb.MemberListResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v3/cluster/member/list\x12\x7f\n" +
-	"\rMemberPromote\x12\".etcdserverpb.MemberPromoteRequest\x1a#.etcdserverpb.MemberPromoteResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v3/cluster/member/promote2\x80\a\n" +
+	"\rMemberPromote\x12\".etcdserverpb.MemberPromoteRequest\x1a#.etcdserverpb.MemberPromoteResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v3/cluster/member/promote2\xeb\a\n" +
 	"\vMaintenance\x12b\n" +
 	"\x05Alarm\x12\x1a.etcdserverpb.AlarmRequest\x1a\x1b.etcdserverpb.AlarmResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/v3/maintenance/alarm\x12f\n" +
 	"\x06Status\x12\x1b.etcdserverpb.StatusRequest\x1a\x1c.etcdserverpb.StatusResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v3/maintenance/status\x12v\n" +
 	"\n" +
 	"Defragment\x12\x1f.etcdserverpb.DefragmentRequest\x1a .etcdserverpb.DefragmentResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v3/maintenance/defragment\x12^\n" +
 	"\x04Hash\x12\x19.etcdserverpb.HashRequest\x1a\x1a.etcdserverpb.HashResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v3/maintenance/hash\x12f\n" +
-	"\x06HashKV\x12\x1b.etcdserverpb.HashKVRequest\x1a\x1c.etcdserverpb.HashKVResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v3/maintenance/hashkv\x12p\n" +
+	"\x06HashKV\x12\x1b.etcdserverpb.HashKVRequest\x1a\x1c.etcdserverpb.HashKVResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v3/maintenance/hashkv\x12i\n" +
+	"\x12CompactionPrecheck\x12'.etcdserverpb.CompactionPrecheckRequest\x1a(.etcdserverpb.CompactionPrecheckResponse\"\x00\x12p\n" +
 	"\bSnapshot\x12\x1d.etcdserverpb.SnapshotRequest\x1a\x1e.etcdserverpb.SnapshotResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v3/maintenance/snapshot0\x01\x12\x7f\n" +
 	"\n" +
 	"MoveLeader\x12\x1f.etcdserverpb.MoveLeaderRequest\x1a .etcdserverpb.MoveLeaderResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v3/maintenance/transfer-leadership\x12r\n" +
@@ -6612,294 +7016,306 @@ func file_rpc_proto_rawDescGZIP() []byte {
 	return file_rpc_proto_rawDescData
 }
 
-var file_rpc_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_rpc_proto_msgTypes = make([]protoimpl.MessageInfo, 98)
+var file_rpc_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
+var file_rpc_proto_msgTypes = make([]protoimpl.MessageInfo, 101)
 var file_rpc_proto_goTypes = []any{
 	(AlarmType)(0),                           // 0: etcdserverpb.AlarmType
-	(RangeRequest_SortOrder)(0),              // 1: etcdserverpb.RangeRequest.SortOrder
-	(RangeRequest_SortTarget)(0),             // 2: etcdserverpb.RangeRequest.SortTarget
-	(Compare_CompareResult)(0),               // 3: etcdserverpb.Compare.CompareResult
-	(Compare_CompareTarget)(0),               // 4: etcdserverpb.Compare.CompareTarget
-	(WatchCreateRequest_FilterType)(0),       // 5: etcdserverpb.WatchCreateRequest.FilterType
-	(AlarmRequest_AlarmAction)(0),            // 6: etcdserverpb.AlarmRequest.AlarmAction
-	(DowngradeRequest_DowngradeAction)(0),    // 7: etcdserverpb.DowngradeRequest.DowngradeAction
-	(*ResponseHeader)(nil),                   // 8: etcdserverpb.ResponseHeader
-	(*RangeRequest)(nil),                     // 9: etcdserverpb.RangeRequest
-	(*RangeResponse)(nil),                    // 10: etcdserverpb.RangeResponse
-	(*PutRequest)(nil),                       // 11: etcdserverpb.PutRequest
-	(*PutResponse)(nil),                      // 12: etcdserverpb.PutResponse
-	(*DeleteRangeRequest)(nil),               // 13: etcdserverpb.DeleteRangeRequest
-	(*DeleteRangeResponse)(nil),              // 14: etcdserverpb.DeleteRangeResponse
-	(*RequestOp)(nil),                        // 15: etcdserverpb.RequestOp
-	(*ResponseOp)(nil),                       // 16: etcdserverpb.ResponseOp
-	(*Compare)(nil),                          // 17: etcdserverpb.Compare
-	(*TxnRequest)(nil),                       // 18: etcdserverpb.TxnRequest
-	(*TxnResponse)(nil),                      // 19: etcdserverpb.TxnResponse
-	(*CompactionRequest)(nil),                // 20: etcdserverpb.CompactionRequest
-	(*CompactionResponse)(nil),               // 21: etcdserverpb.CompactionResponse
-	(*HashRequest)(nil),                      // 22: etcdserverpb.HashRequest
-	(*HashKVRequest)(nil),                    // 23: etcdserverpb.HashKVRequest
-	(*HashKVResponse)(nil),                   // 24: etcdserverpb.HashKVResponse
-	(*HashResponse)(nil),                     // 25: etcdserverpb.HashResponse
-	(*SnapshotRequest)(nil),                  // 26: etcdserverpb.SnapshotRequest
-	(*SnapshotResponse)(nil),                 // 27: etcdserverpb.SnapshotResponse
-	(*WatchRequest)(nil),                     // 28: etcdserverpb.WatchRequest
-	(*WatchCreateRequest)(nil),               // 29: etcdserverpb.WatchCreateRequest
-	(*WatchCancelRequest)(nil),               // 30: etcdserverpb.WatchCancelRequest
-	(*WatchProgressRequest)(nil),             // 31: etcdserverpb.WatchProgressRequest
-	(*WatchResponse)(nil),                    // 32: etcdserverpb.WatchResponse
-	(*LeaseGrantRequest)(nil),                // 33: etcdserverpb.LeaseGrantRequest
-	(*LeaseGrantResponse)(nil),               // 34: etcdserverpb.LeaseGrantResponse
-	(*LeaseRevokeRequest)(nil),               // 35: etcdserverpb.LeaseRevokeRequest
-	(*LeaseRevokeResponse)(nil),              // 36: etcdserverpb.LeaseRevokeResponse
-	(*LeaseCheckpoint)(nil),                  // 37: etcdserverpb.LeaseCheckpoint
-	(*LeaseCheckpointRequest)(nil),           // 38: etcdserverpb.LeaseCheckpointRequest
-	(*LeaseCheckpointResponse)(nil),          // 39: etcdserverpb.LeaseCheckpointResponse
-	(*LeaseKeepAliveRequest)(nil),            // 40: etcdserverpb.LeaseKeepAliveRequest
-	(*LeaseKeepAliveResponse)(nil),           // 41: etcdserverpb.LeaseKeepAliveResponse
-	(*LeaseTimeToLiveRequest)(nil),           // 42: etcdserverpb.LeaseTimeToLiveRequest
-	(*LeaseTimeToLiveResponse)(nil),          // 43: etcdserverpb.LeaseTimeToLiveResponse
-	(*LeaseLeasesRequest)(nil),               // 44: etcdserverpb.LeaseLeasesRequest
-	(*LeaseStatus)(nil),                      // 45: etcdserverpb.LeaseStatus
-	(*LeaseLeasesResponse)(nil),              // 46: etcdserverpb.LeaseLeasesResponse
-	(*Member)(nil),                           // 47: etcdserverpb.Member
-	(*MemberAddRequest)(nil),                 // 48: etcdserverpb.MemberAddRequest
-	(*MemberAddResponse)(nil),                // 49: etcdserverpb.MemberAddResponse
-	(*MemberRemoveRequest)(nil),              // 50: etcdserverpb.MemberRemoveRequest
-	(*MemberRemoveResponse)(nil),             // 51: etcdserverpb.MemberRemoveResponse
-	(*MemberUpdateRequest)(nil),              // 52: etcdserverpb.MemberUpdateRequest
-	(*MemberUpdateResponse)(nil),             // 53: etcdserverpb.MemberUpdateResponse
-	(*MemberListRequest)(nil),                // 54: etcdserverpb.MemberListRequest
-	(*MemberListResponse)(nil),               // 55: etcdserverpb.MemberListResponse
-	(*MemberPromoteRequest)(nil),             // 56: etcdserverpb.MemberPromoteRequest
-	(*MemberPromoteResponse)(nil),            // 57: etcdserverpb.MemberPromoteResponse
-	(*DefragmentRequest)(nil),                // 58: etcdserverpb.DefragmentRequest
-	(*DefragmentResponse)(nil),               // 59: etcdserverpb.DefragmentResponse
-	(*MoveLeaderRequest)(nil),                // 60: etcdserverpb.MoveLeaderRequest
-	(*MoveLeaderResponse)(nil),               // 61: etcdserverpb.MoveLeaderResponse
-	(*AlarmRequest)(nil),                     // 62: etcdserverpb.AlarmRequest
-	(*AlarmMember)(nil),                      // 63: etcdserverpb.AlarmMember
-	(*AlarmResponse)(nil),                    // 64: etcdserverpb.AlarmResponse
-	(*DowngradeRequest)(nil),                 // 65: etcdserverpb.DowngradeRequest
-	(*DowngradeResponse)(nil),                // 66: etcdserverpb.DowngradeResponse
-	(*DowngradeVersionTestRequest)(nil),      // 67: etcdserverpb.DowngradeVersionTestRequest
-	(*StatusRequest)(nil),                    // 68: etcdserverpb.StatusRequest
-	(*StatusResponse)(nil),                   // 69: etcdserverpb.StatusResponse
-	(*DowngradeInfo)(nil),                    // 70: etcdserverpb.DowngradeInfo
-	(*AuthEnableRequest)(nil),                // 71: etcdserverpb.AuthEnableRequest
-	(*AuthDisableRequest)(nil),               // 72: etcdserverpb.AuthDisableRequest
-	(*AuthStatusRequest)(nil),                // 73: etcdserverpb.AuthStatusRequest
-	(*AuthenticateRequest)(nil),              // 74: etcdserverpb.AuthenticateRequest
-	(*AuthUserAddRequest)(nil),               // 75: etcdserverpb.AuthUserAddRequest
-	(*AuthUserGetRequest)(nil),               // 76: etcdserverpb.AuthUserGetRequest
-	(*AuthUserDeleteRequest)(nil),            // 77: etcdserverpb.AuthUserDeleteRequest
-	(*AuthUserChangePasswordRequest)(nil),    // 78: etcdserverpb.AuthUserChangePasswordRequest
-	(*AuthUserGrantRoleRequest)(nil),         // 79: etcdserverpb.AuthUserGrantRoleRequest
-	(*AuthUserRevokeRoleRequest)(nil),        // 80: etcdserverpb.AuthUserRevokeRoleRequest
-	(*AuthRoleAddRequest)(nil),               // 81: etcdserverpb.AuthRoleAddRequest
-	(*AuthRoleGetRequest)(nil),               // 82: etcdserverpb.AuthRoleGetRequest
-	(*AuthUserListRequest)(nil),              // 83: etcdserverpb.AuthUserListRequest
-	(*AuthRoleListRequest)(nil),              // 84: etcdserverpb.AuthRoleListRequest
-	(*AuthRoleDeleteRequest)(nil),            // 85: etcdserverpb.AuthRoleDeleteRequest
-	(*AuthRoleGrantPermissionRequest)(nil),   // 86: etcdserverpb.AuthRoleGrantPermissionRequest
-	(*AuthRoleRevokePermissionRequest)(nil),  // 87: etcdserverpb.AuthRoleRevokePermissionRequest
-	(*AuthEnableResponse)(nil),               // 88: etcdserverpb.AuthEnableResponse
-	(*AuthDisableResponse)(nil),              // 89: etcdserverpb.AuthDisableResponse
-	(*AuthStatusResponse)(nil),               // 90: etcdserverpb.AuthStatusResponse
-	(*AuthenticateResponse)(nil),             // 91: etcdserverpb.AuthenticateResponse
-	(*AuthUserAddResponse)(nil),              // 92: etcdserverpb.AuthUserAddResponse
-	(*AuthUserGetResponse)(nil),              // 93: etcdserverpb.AuthUserGetResponse
-	(*AuthUserDeleteResponse)(nil),           // 94: etcdserverpb.AuthUserDeleteResponse
-	(*AuthUserChangePasswordResponse)(nil),   // 95: etcdserverpb.AuthUserChangePasswordResponse
-	(*AuthUserGrantRoleResponse)(nil),        // 96: etcdserverpb.AuthUserGrantRoleResponse
-	(*AuthUserRevokeRoleResponse)(nil),       // 97: etcdserverpb.AuthUserRevokeRoleResponse
-	(*AuthRoleAddResponse)(nil),              // 98: etcdserverpb.AuthRoleAddResponse
-	(*AuthRoleGetResponse)(nil),              // 99: etcdserverpb.AuthRoleGetResponse
-	(*AuthRoleListResponse)(nil),             // 100: etcdserverpb.AuthRoleListResponse
-	(*AuthUserListResponse)(nil),             // 101: etcdserverpb.AuthUserListResponse
-	(*AuthRoleDeleteResponse)(nil),           // 102: etcdserverpb.AuthRoleDeleteResponse
-	(*AuthRoleGrantPermissionResponse)(nil),  // 103: etcdserverpb.AuthRoleGrantPermissionResponse
-	(*AuthRoleRevokePermissionResponse)(nil), // 104: etcdserverpb.AuthRoleRevokePermissionResponse
-	(*RangeStreamResponse)(nil),              // 105: etcdserverpb.RangeStreamResponse
-	(*mvccpb.KeyValue)(nil),                  // 106: mvccpb.KeyValue
-	(*mvccpb.Event)(nil),                     // 107: mvccpb.Event
-	(*authpb.UserAddOptions)(nil),            // 108: authpb.UserAddOptions
-	(*authpb.Permission)(nil),                // 109: authpb.Permission
+	(CompactionDependencySource)(0),          // 1: etcdserverpb.CompactionDependencySource
+	(CompactionRiskLevel)(0),                 // 2: etcdserverpb.CompactionRiskLevel
+	(RangeRequest_SortOrder)(0),              // 3: etcdserverpb.RangeRequest.SortOrder
+	(RangeRequest_SortTarget)(0),             // 4: etcdserverpb.RangeRequest.SortTarget
+	(Compare_CompareResult)(0),               // 5: etcdserverpb.Compare.CompareResult
+	(Compare_CompareTarget)(0),               // 6: etcdserverpb.Compare.CompareTarget
+	(WatchCreateRequest_FilterType)(0),       // 7: etcdserverpb.WatchCreateRequest.FilterType
+	(AlarmRequest_AlarmAction)(0),            // 8: etcdserverpb.AlarmRequest.AlarmAction
+	(DowngradeRequest_DowngradeAction)(0),    // 9: etcdserverpb.DowngradeRequest.DowngradeAction
+	(*ResponseHeader)(nil),                   // 10: etcdserverpb.ResponseHeader
+	(*RangeRequest)(nil),                     // 11: etcdserverpb.RangeRequest
+	(*RangeResponse)(nil),                    // 12: etcdserverpb.RangeResponse
+	(*PutRequest)(nil),                       // 13: etcdserverpb.PutRequest
+	(*PutResponse)(nil),                      // 14: etcdserverpb.PutResponse
+	(*DeleteRangeRequest)(nil),               // 15: etcdserverpb.DeleteRangeRequest
+	(*DeleteRangeResponse)(nil),              // 16: etcdserverpb.DeleteRangeResponse
+	(*RequestOp)(nil),                        // 17: etcdserverpb.RequestOp
+	(*ResponseOp)(nil),                       // 18: etcdserverpb.ResponseOp
+	(*Compare)(nil),                          // 19: etcdserverpb.Compare
+	(*TxnRequest)(nil),                       // 20: etcdserverpb.TxnRequest
+	(*TxnResponse)(nil),                      // 21: etcdserverpb.TxnResponse
+	(*CompactionRequest)(nil),                // 22: etcdserverpb.CompactionRequest
+	(*CompactionResponse)(nil),               // 23: etcdserverpb.CompactionResponse
+	(*HashRequest)(nil),                      // 24: etcdserverpb.HashRequest
+	(*HashKVRequest)(nil),                    // 25: etcdserverpb.HashKVRequest
+	(*HashKVResponse)(nil),                   // 26: etcdserverpb.HashKVResponse
+	(*HashResponse)(nil),                     // 27: etcdserverpb.HashResponse
+	(*SnapshotRequest)(nil),                  // 28: etcdserverpb.SnapshotRequest
+	(*SnapshotResponse)(nil),                 // 29: etcdserverpb.SnapshotResponse
+	(*WatchRequest)(nil),                     // 30: etcdserverpb.WatchRequest
+	(*WatchCreateRequest)(nil),               // 31: etcdserverpb.WatchCreateRequest
+	(*WatchCancelRequest)(nil),               // 32: etcdserverpb.WatchCancelRequest
+	(*WatchProgressRequest)(nil),             // 33: etcdserverpb.WatchProgressRequest
+	(*WatchResponse)(nil),                    // 34: etcdserverpb.WatchResponse
+	(*LeaseGrantRequest)(nil),                // 35: etcdserverpb.LeaseGrantRequest
+	(*LeaseGrantResponse)(nil),               // 36: etcdserverpb.LeaseGrantResponse
+	(*LeaseRevokeRequest)(nil),               // 37: etcdserverpb.LeaseRevokeRequest
+	(*LeaseRevokeResponse)(nil),              // 38: etcdserverpb.LeaseRevokeResponse
+	(*LeaseCheckpoint)(nil),                  // 39: etcdserverpb.LeaseCheckpoint
+	(*LeaseCheckpointRequest)(nil),           // 40: etcdserverpb.LeaseCheckpointRequest
+	(*LeaseCheckpointResponse)(nil),          // 41: etcdserverpb.LeaseCheckpointResponse
+	(*LeaseKeepAliveRequest)(nil),            // 42: etcdserverpb.LeaseKeepAliveRequest
+	(*LeaseKeepAliveResponse)(nil),           // 43: etcdserverpb.LeaseKeepAliveResponse
+	(*LeaseTimeToLiveRequest)(nil),           // 44: etcdserverpb.LeaseTimeToLiveRequest
+	(*LeaseTimeToLiveResponse)(nil),          // 45: etcdserverpb.LeaseTimeToLiveResponse
+	(*LeaseLeasesRequest)(nil),               // 46: etcdserverpb.LeaseLeasesRequest
+	(*LeaseStatus)(nil),                      // 47: etcdserverpb.LeaseStatus
+	(*LeaseLeasesResponse)(nil),              // 48: etcdserverpb.LeaseLeasesResponse
+	(*Member)(nil),                           // 49: etcdserverpb.Member
+	(*MemberAddRequest)(nil),                 // 50: etcdserverpb.MemberAddRequest
+	(*MemberAddResponse)(nil),                // 51: etcdserverpb.MemberAddResponse
+	(*MemberRemoveRequest)(nil),              // 52: etcdserverpb.MemberRemoveRequest
+	(*MemberRemoveResponse)(nil),             // 53: etcdserverpb.MemberRemoveResponse
+	(*MemberUpdateRequest)(nil),              // 54: etcdserverpb.MemberUpdateRequest
+	(*MemberUpdateResponse)(nil),             // 55: etcdserverpb.MemberUpdateResponse
+	(*MemberListRequest)(nil),                // 56: etcdserverpb.MemberListRequest
+	(*MemberListResponse)(nil),               // 57: etcdserverpb.MemberListResponse
+	(*MemberPromoteRequest)(nil),             // 58: etcdserverpb.MemberPromoteRequest
+	(*MemberPromoteResponse)(nil),            // 59: etcdserverpb.MemberPromoteResponse
+	(*DefragmentRequest)(nil),                // 60: etcdserverpb.DefragmentRequest
+	(*DefragmentResponse)(nil),               // 61: etcdserverpb.DefragmentResponse
+	(*MoveLeaderRequest)(nil),                // 62: etcdserverpb.MoveLeaderRequest
+	(*MoveLeaderResponse)(nil),               // 63: etcdserverpb.MoveLeaderResponse
+	(*AlarmRequest)(nil),                     // 64: etcdserverpb.AlarmRequest
+	(*AlarmMember)(nil),                      // 65: etcdserverpb.AlarmMember
+	(*AlarmResponse)(nil),                    // 66: etcdserverpb.AlarmResponse
+	(*DowngradeRequest)(nil),                 // 67: etcdserverpb.DowngradeRequest
+	(*DowngradeResponse)(nil),                // 68: etcdserverpb.DowngradeResponse
+	(*DowngradeVersionTestRequest)(nil),      // 69: etcdserverpb.DowngradeVersionTestRequest
+	(*StatusRequest)(nil),                    // 70: etcdserverpb.StatusRequest
+	(*StatusResponse)(nil),                   // 71: etcdserverpb.StatusResponse
+	(*DowngradeInfo)(nil),                    // 72: etcdserverpb.DowngradeInfo
+	(*AuthEnableRequest)(nil),                // 73: etcdserverpb.AuthEnableRequest
+	(*AuthDisableRequest)(nil),               // 74: etcdserverpb.AuthDisableRequest
+	(*AuthStatusRequest)(nil),                // 75: etcdserverpb.AuthStatusRequest
+	(*AuthenticateRequest)(nil),              // 76: etcdserverpb.AuthenticateRequest
+	(*AuthUserAddRequest)(nil),               // 77: etcdserverpb.AuthUserAddRequest
+	(*AuthUserGetRequest)(nil),               // 78: etcdserverpb.AuthUserGetRequest
+	(*AuthUserDeleteRequest)(nil),            // 79: etcdserverpb.AuthUserDeleteRequest
+	(*AuthUserChangePasswordRequest)(nil),    // 80: etcdserverpb.AuthUserChangePasswordRequest
+	(*AuthUserGrantRoleRequest)(nil),         // 81: etcdserverpb.AuthUserGrantRoleRequest
+	(*AuthUserRevokeRoleRequest)(nil),        // 82: etcdserverpb.AuthUserRevokeRoleRequest
+	(*AuthRoleAddRequest)(nil),               // 83: etcdserverpb.AuthRoleAddRequest
+	(*AuthRoleGetRequest)(nil),               // 84: etcdserverpb.AuthRoleGetRequest
+	(*AuthUserListRequest)(nil),              // 85: etcdserverpb.AuthUserListRequest
+	(*AuthRoleListRequest)(nil),              // 86: etcdserverpb.AuthRoleListRequest
+	(*AuthRoleDeleteRequest)(nil),            // 87: etcdserverpb.AuthRoleDeleteRequest
+	(*AuthRoleGrantPermissionRequest)(nil),   // 88: etcdserverpb.AuthRoleGrantPermissionRequest
+	(*AuthRoleRevokePermissionRequest)(nil),  // 89: etcdserverpb.AuthRoleRevokePermissionRequest
+	(*AuthEnableResponse)(nil),               // 90: etcdserverpb.AuthEnableResponse
+	(*AuthDisableResponse)(nil),              // 91: etcdserverpb.AuthDisableResponse
+	(*AuthStatusResponse)(nil),               // 92: etcdserverpb.AuthStatusResponse
+	(*AuthenticateResponse)(nil),             // 93: etcdserverpb.AuthenticateResponse
+	(*AuthUserAddResponse)(nil),              // 94: etcdserverpb.AuthUserAddResponse
+	(*AuthUserGetResponse)(nil),              // 95: etcdserverpb.AuthUserGetResponse
+	(*AuthUserDeleteResponse)(nil),           // 96: etcdserverpb.AuthUserDeleteResponse
+	(*AuthUserChangePasswordResponse)(nil),   // 97: etcdserverpb.AuthUserChangePasswordResponse
+	(*AuthUserGrantRoleResponse)(nil),        // 98: etcdserverpb.AuthUserGrantRoleResponse
+	(*AuthUserRevokeRoleResponse)(nil),       // 99: etcdserverpb.AuthUserRevokeRoleResponse
+	(*AuthRoleAddResponse)(nil),              // 100: etcdserverpb.AuthRoleAddResponse
+	(*AuthRoleGetResponse)(nil),              // 101: etcdserverpb.AuthRoleGetResponse
+	(*AuthRoleListResponse)(nil),             // 102: etcdserverpb.AuthRoleListResponse
+	(*AuthUserListResponse)(nil),             // 103: etcdserverpb.AuthUserListResponse
+	(*AuthRoleDeleteResponse)(nil),           // 104: etcdserverpb.AuthRoleDeleteResponse
+	(*AuthRoleGrantPermissionResponse)(nil),  // 105: etcdserverpb.AuthRoleGrantPermissionResponse
+	(*AuthRoleRevokePermissionResponse)(nil), // 106: etcdserverpb.AuthRoleRevokePermissionResponse
+	(*RangeStreamResponse)(nil),              // 107: etcdserverpb.RangeStreamResponse
+	(*CompactionPrecheckRequest)(nil),        // 108: etcdserverpb.CompactionPrecheckRequest
+	(*CompactionDependency)(nil),             // 109: etcdserverpb.CompactionDependency
+	(*CompactionPrecheckResponse)(nil),       // 110: etcdserverpb.CompactionPrecheckResponse
+	(*mvccpb.KeyValue)(nil),                  // 111: mvccpb.KeyValue
+	(*mvccpb.Event)(nil),                     // 112: mvccpb.Event
+	(*authpb.UserAddOptions)(nil),            // 113: authpb.UserAddOptions
+	(*authpb.Permission)(nil),                // 114: authpb.Permission
 }
 var file_rpc_proto_depIdxs = []int32{
-	1,   // 0: etcdserverpb.RangeRequest.sort_order:type_name -> etcdserverpb.RangeRequest.SortOrder
-	2,   // 1: etcdserverpb.RangeRequest.sort_target:type_name -> etcdserverpb.RangeRequest.SortTarget
-	8,   // 2: etcdserverpb.RangeResponse.header:type_name -> etcdserverpb.ResponseHeader
-	106, // 3: etcdserverpb.RangeResponse.kvs:type_name -> mvccpb.KeyValue
-	8,   // 4: etcdserverpb.PutResponse.header:type_name -> etcdserverpb.ResponseHeader
-	106, // 5: etcdserverpb.PutResponse.prev_kv:type_name -> mvccpb.KeyValue
-	8,   // 6: etcdserverpb.DeleteRangeResponse.header:type_name -> etcdserverpb.ResponseHeader
-	106, // 7: etcdserverpb.DeleteRangeResponse.prev_kvs:type_name -> mvccpb.KeyValue
-	9,   // 8: etcdserverpb.RequestOp.request_range:type_name -> etcdserverpb.RangeRequest
-	11,  // 9: etcdserverpb.RequestOp.request_put:type_name -> etcdserverpb.PutRequest
-	13,  // 10: etcdserverpb.RequestOp.request_delete_range:type_name -> etcdserverpb.DeleteRangeRequest
-	18,  // 11: etcdserverpb.RequestOp.request_txn:type_name -> etcdserverpb.TxnRequest
-	10,  // 12: etcdserverpb.ResponseOp.response_range:type_name -> etcdserverpb.RangeResponse
-	12,  // 13: etcdserverpb.ResponseOp.response_put:type_name -> etcdserverpb.PutResponse
-	14,  // 14: etcdserverpb.ResponseOp.response_delete_range:type_name -> etcdserverpb.DeleteRangeResponse
-	19,  // 15: etcdserverpb.ResponseOp.response_txn:type_name -> etcdserverpb.TxnResponse
-	3,   // 16: etcdserverpb.Compare.result:type_name -> etcdserverpb.Compare.CompareResult
-	4,   // 17: etcdserverpb.Compare.target:type_name -> etcdserverpb.Compare.CompareTarget
-	17,  // 18: etcdserverpb.TxnRequest.compare:type_name -> etcdserverpb.Compare
-	15,  // 19: etcdserverpb.TxnRequest.success:type_name -> etcdserverpb.RequestOp
-	15,  // 20: etcdserverpb.TxnRequest.failure:type_name -> etcdserverpb.RequestOp
-	8,   // 21: etcdserverpb.TxnResponse.header:type_name -> etcdserverpb.ResponseHeader
-	16,  // 22: etcdserverpb.TxnResponse.responses:type_name -> etcdserverpb.ResponseOp
-	8,   // 23: etcdserverpb.CompactionResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 24: etcdserverpb.HashKVResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 25: etcdserverpb.HashResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 26: etcdserverpb.SnapshotResponse.header:type_name -> etcdserverpb.ResponseHeader
-	29,  // 27: etcdserverpb.WatchRequest.create_request:type_name -> etcdserverpb.WatchCreateRequest
-	30,  // 28: etcdserverpb.WatchRequest.cancel_request:type_name -> etcdserverpb.WatchCancelRequest
-	31,  // 29: etcdserverpb.WatchRequest.progress_request:type_name -> etcdserverpb.WatchProgressRequest
-	5,   // 30: etcdserverpb.WatchCreateRequest.filters:type_name -> etcdserverpb.WatchCreateRequest.FilterType
-	8,   // 31: etcdserverpb.WatchResponse.header:type_name -> etcdserverpb.ResponseHeader
-	107, // 32: etcdserverpb.WatchResponse.events:type_name -> mvccpb.Event
-	8,   // 33: etcdserverpb.LeaseGrantResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 34: etcdserverpb.LeaseRevokeResponse.header:type_name -> etcdserverpb.ResponseHeader
-	37,  // 35: etcdserverpb.LeaseCheckpointRequest.checkpoints:type_name -> etcdserverpb.LeaseCheckpoint
-	8,   // 36: etcdserverpb.LeaseCheckpointResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 37: etcdserverpb.LeaseKeepAliveResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 38: etcdserverpb.LeaseTimeToLiveResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 39: etcdserverpb.LeaseLeasesResponse.header:type_name -> etcdserverpb.ResponseHeader
-	45,  // 40: etcdserverpb.LeaseLeasesResponse.leases:type_name -> etcdserverpb.LeaseStatus
-	8,   // 41: etcdserverpb.MemberAddResponse.header:type_name -> etcdserverpb.ResponseHeader
-	47,  // 42: etcdserverpb.MemberAddResponse.member:type_name -> etcdserverpb.Member
-	47,  // 43: etcdserverpb.MemberAddResponse.members:type_name -> etcdserverpb.Member
-	8,   // 44: etcdserverpb.MemberRemoveResponse.header:type_name -> etcdserverpb.ResponseHeader
-	47,  // 45: etcdserverpb.MemberRemoveResponse.members:type_name -> etcdserverpb.Member
-	8,   // 46: etcdserverpb.MemberUpdateResponse.header:type_name -> etcdserverpb.ResponseHeader
-	47,  // 47: etcdserverpb.MemberUpdateResponse.members:type_name -> etcdserverpb.Member
-	8,   // 48: etcdserverpb.MemberListResponse.header:type_name -> etcdserverpb.ResponseHeader
-	47,  // 49: etcdserverpb.MemberListResponse.members:type_name -> etcdserverpb.Member
-	8,   // 50: etcdserverpb.MemberPromoteResponse.header:type_name -> etcdserverpb.ResponseHeader
-	47,  // 51: etcdserverpb.MemberPromoteResponse.members:type_name -> etcdserverpb.Member
-	8,   // 52: etcdserverpb.DefragmentResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 53: etcdserverpb.MoveLeaderResponse.header:type_name -> etcdserverpb.ResponseHeader
-	6,   // 54: etcdserverpb.AlarmRequest.action:type_name -> etcdserverpb.AlarmRequest.AlarmAction
+	3,   // 0: etcdserverpb.RangeRequest.sort_order:type_name -> etcdserverpb.RangeRequest.SortOrder
+	4,   // 1: etcdserverpb.RangeRequest.sort_target:type_name -> etcdserverpb.RangeRequest.SortTarget
+	10,  // 2: etcdserverpb.RangeResponse.header:type_name -> etcdserverpb.ResponseHeader
+	111, // 3: etcdserverpb.RangeResponse.kvs:type_name -> mvccpb.KeyValue
+	10,  // 4: etcdserverpb.PutResponse.header:type_name -> etcdserverpb.ResponseHeader
+	111, // 5: etcdserverpb.PutResponse.prev_kv:type_name -> mvccpb.KeyValue
+	10,  // 6: etcdserverpb.DeleteRangeResponse.header:type_name -> etcdserverpb.ResponseHeader
+	111, // 7: etcdserverpb.DeleteRangeResponse.prev_kvs:type_name -> mvccpb.KeyValue
+	11,  // 8: etcdserverpb.RequestOp.request_range:type_name -> etcdserverpb.RangeRequest
+	13,  // 9: etcdserverpb.RequestOp.request_put:type_name -> etcdserverpb.PutRequest
+	15,  // 10: etcdserverpb.RequestOp.request_delete_range:type_name -> etcdserverpb.DeleteRangeRequest
+	20,  // 11: etcdserverpb.RequestOp.request_txn:type_name -> etcdserverpb.TxnRequest
+	12,  // 12: etcdserverpb.ResponseOp.response_range:type_name -> etcdserverpb.RangeResponse
+	14,  // 13: etcdserverpb.ResponseOp.response_put:type_name -> etcdserverpb.PutResponse
+	16,  // 14: etcdserverpb.ResponseOp.response_delete_range:type_name -> etcdserverpb.DeleteRangeResponse
+	21,  // 15: etcdserverpb.ResponseOp.response_txn:type_name -> etcdserverpb.TxnResponse
+	5,   // 16: etcdserverpb.Compare.result:type_name -> etcdserverpb.Compare.CompareResult
+	6,   // 17: etcdserverpb.Compare.target:type_name -> etcdserverpb.Compare.CompareTarget
+	19,  // 18: etcdserverpb.TxnRequest.compare:type_name -> etcdserverpb.Compare
+	17,  // 19: etcdserverpb.TxnRequest.success:type_name -> etcdserverpb.RequestOp
+	17,  // 20: etcdserverpb.TxnRequest.failure:type_name -> etcdserverpb.RequestOp
+	10,  // 21: etcdserverpb.TxnResponse.header:type_name -> etcdserverpb.ResponseHeader
+	18,  // 22: etcdserverpb.TxnResponse.responses:type_name -> etcdserverpb.ResponseOp
+	10,  // 23: etcdserverpb.CompactionResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 24: etcdserverpb.HashKVResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 25: etcdserverpb.HashResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 26: etcdserverpb.SnapshotResponse.header:type_name -> etcdserverpb.ResponseHeader
+	31,  // 27: etcdserverpb.WatchRequest.create_request:type_name -> etcdserverpb.WatchCreateRequest
+	32,  // 28: etcdserverpb.WatchRequest.cancel_request:type_name -> etcdserverpb.WatchCancelRequest
+	33,  // 29: etcdserverpb.WatchRequest.progress_request:type_name -> etcdserverpb.WatchProgressRequest
+	7,   // 30: etcdserverpb.WatchCreateRequest.filters:type_name -> etcdserverpb.WatchCreateRequest.FilterType
+	10,  // 31: etcdserverpb.WatchResponse.header:type_name -> etcdserverpb.ResponseHeader
+	112, // 32: etcdserverpb.WatchResponse.events:type_name -> mvccpb.Event
+	10,  // 33: etcdserverpb.LeaseGrantResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 34: etcdserverpb.LeaseRevokeResponse.header:type_name -> etcdserverpb.ResponseHeader
+	39,  // 35: etcdserverpb.LeaseCheckpointRequest.checkpoints:type_name -> etcdserverpb.LeaseCheckpoint
+	10,  // 36: etcdserverpb.LeaseCheckpointResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 37: etcdserverpb.LeaseKeepAliveResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 38: etcdserverpb.LeaseTimeToLiveResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 39: etcdserverpb.LeaseLeasesResponse.header:type_name -> etcdserverpb.ResponseHeader
+	47,  // 40: etcdserverpb.LeaseLeasesResponse.leases:type_name -> etcdserverpb.LeaseStatus
+	10,  // 41: etcdserverpb.MemberAddResponse.header:type_name -> etcdserverpb.ResponseHeader
+	49,  // 42: etcdserverpb.MemberAddResponse.member:type_name -> etcdserverpb.Member
+	49,  // 43: etcdserverpb.MemberAddResponse.members:type_name -> etcdserverpb.Member
+	10,  // 44: etcdserverpb.MemberRemoveResponse.header:type_name -> etcdserverpb.ResponseHeader
+	49,  // 45: etcdserverpb.MemberRemoveResponse.members:type_name -> etcdserverpb.Member
+	10,  // 46: etcdserverpb.MemberUpdateResponse.header:type_name -> etcdserverpb.ResponseHeader
+	49,  // 47: etcdserverpb.MemberUpdateResponse.members:type_name -> etcdserverpb.Member
+	10,  // 48: etcdserverpb.MemberListResponse.header:type_name -> etcdserverpb.ResponseHeader
+	49,  // 49: etcdserverpb.MemberListResponse.members:type_name -> etcdserverpb.Member
+	10,  // 50: etcdserverpb.MemberPromoteResponse.header:type_name -> etcdserverpb.ResponseHeader
+	49,  // 51: etcdserverpb.MemberPromoteResponse.members:type_name -> etcdserverpb.Member
+	10,  // 52: etcdserverpb.DefragmentResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 53: etcdserverpb.MoveLeaderResponse.header:type_name -> etcdserverpb.ResponseHeader
+	8,   // 54: etcdserverpb.AlarmRequest.action:type_name -> etcdserverpb.AlarmRequest.AlarmAction
 	0,   // 55: etcdserverpb.AlarmRequest.alarm:type_name -> etcdserverpb.AlarmType
 	0,   // 56: etcdserverpb.AlarmMember.alarm:type_name -> etcdserverpb.AlarmType
-	8,   // 57: etcdserverpb.AlarmResponse.header:type_name -> etcdserverpb.ResponseHeader
-	63,  // 58: etcdserverpb.AlarmResponse.alarms:type_name -> etcdserverpb.AlarmMember
-	7,   // 59: etcdserverpb.DowngradeRequest.action:type_name -> etcdserverpb.DowngradeRequest.DowngradeAction
-	8,   // 60: etcdserverpb.DowngradeResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 61: etcdserverpb.StatusResponse.header:type_name -> etcdserverpb.ResponseHeader
-	70,  // 62: etcdserverpb.StatusResponse.downgradeInfo:type_name -> etcdserverpb.DowngradeInfo
-	108, // 63: etcdserverpb.AuthUserAddRequest.options:type_name -> authpb.UserAddOptions
-	109, // 64: etcdserverpb.AuthRoleGrantPermissionRequest.perm:type_name -> authpb.Permission
-	8,   // 65: etcdserverpb.AuthEnableResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 66: etcdserverpb.AuthDisableResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 67: etcdserverpb.AuthStatusResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 68: etcdserverpb.AuthenticateResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 69: etcdserverpb.AuthUserAddResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 70: etcdserverpb.AuthUserGetResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 71: etcdserverpb.AuthUserDeleteResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 72: etcdserverpb.AuthUserChangePasswordResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 73: etcdserverpb.AuthUserGrantRoleResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 74: etcdserverpb.AuthUserRevokeRoleResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 75: etcdserverpb.AuthRoleAddResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 76: etcdserverpb.AuthRoleGetResponse.header:type_name -> etcdserverpb.ResponseHeader
-	109, // 77: etcdserverpb.AuthRoleGetResponse.perm:type_name -> authpb.Permission
-	8,   // 78: etcdserverpb.AuthRoleListResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 79: etcdserverpb.AuthUserListResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 80: etcdserverpb.AuthRoleDeleteResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 81: etcdserverpb.AuthRoleGrantPermissionResponse.header:type_name -> etcdserverpb.ResponseHeader
-	8,   // 82: etcdserverpb.AuthRoleRevokePermissionResponse.header:type_name -> etcdserverpb.ResponseHeader
-	10,  // 83: etcdserverpb.RangeStreamResponse.range_response:type_name -> etcdserverpb.RangeResponse
-	9,   // 84: etcdserverpb.KV.Range:input_type -> etcdserverpb.RangeRequest
-	9,   // 85: etcdserverpb.KV.RangeStream:input_type -> etcdserverpb.RangeRequest
-	11,  // 86: etcdserverpb.KV.Put:input_type -> etcdserverpb.PutRequest
-	13,  // 87: etcdserverpb.KV.DeleteRange:input_type -> etcdserverpb.DeleteRangeRequest
-	18,  // 88: etcdserverpb.KV.Txn:input_type -> etcdserverpb.TxnRequest
-	20,  // 89: etcdserverpb.KV.Compact:input_type -> etcdserverpb.CompactionRequest
-	28,  // 90: etcdserverpb.Watch.Watch:input_type -> etcdserverpb.WatchRequest
-	33,  // 91: etcdserverpb.Lease.LeaseGrant:input_type -> etcdserverpb.LeaseGrantRequest
-	35,  // 92: etcdserverpb.Lease.LeaseRevoke:input_type -> etcdserverpb.LeaseRevokeRequest
-	40,  // 93: etcdserverpb.Lease.LeaseKeepAlive:input_type -> etcdserverpb.LeaseKeepAliveRequest
-	42,  // 94: etcdserverpb.Lease.LeaseTimeToLive:input_type -> etcdserverpb.LeaseTimeToLiveRequest
-	44,  // 95: etcdserverpb.Lease.LeaseLeases:input_type -> etcdserverpb.LeaseLeasesRequest
-	48,  // 96: etcdserverpb.Cluster.MemberAdd:input_type -> etcdserverpb.MemberAddRequest
-	50,  // 97: etcdserverpb.Cluster.MemberRemove:input_type -> etcdserverpb.MemberRemoveRequest
-	52,  // 98: etcdserverpb.Cluster.MemberUpdate:input_type -> etcdserverpb.MemberUpdateRequest
-	54,  // 99: etcdserverpb.Cluster.MemberList:input_type -> etcdserverpb.MemberListRequest
-	56,  // 100: etcdserverpb.Cluster.MemberPromote:input_type -> etcdserverpb.MemberPromoteRequest
-	62,  // 101: etcdserverpb.Maintenance.Alarm:input_type -> etcdserverpb.AlarmRequest
-	68,  // 102: etcdserverpb.Maintenance.Status:input_type -> etcdserverpb.StatusRequest
-	58,  // 103: etcdserverpb.Maintenance.Defragment:input_type -> etcdserverpb.DefragmentRequest
-	22,  // 104: etcdserverpb.Maintenance.Hash:input_type -> etcdserverpb.HashRequest
-	23,  // 105: etcdserverpb.Maintenance.HashKV:input_type -> etcdserverpb.HashKVRequest
-	26,  // 106: etcdserverpb.Maintenance.Snapshot:input_type -> etcdserverpb.SnapshotRequest
-	60,  // 107: etcdserverpb.Maintenance.MoveLeader:input_type -> etcdserverpb.MoveLeaderRequest
-	65,  // 108: etcdserverpb.Maintenance.Downgrade:input_type -> etcdserverpb.DowngradeRequest
-	71,  // 109: etcdserverpb.Auth.AuthEnable:input_type -> etcdserverpb.AuthEnableRequest
-	72,  // 110: etcdserverpb.Auth.AuthDisable:input_type -> etcdserverpb.AuthDisableRequest
-	73,  // 111: etcdserverpb.Auth.AuthStatus:input_type -> etcdserverpb.AuthStatusRequest
-	74,  // 112: etcdserverpb.Auth.Authenticate:input_type -> etcdserverpb.AuthenticateRequest
-	75,  // 113: etcdserverpb.Auth.UserAdd:input_type -> etcdserverpb.AuthUserAddRequest
-	76,  // 114: etcdserverpb.Auth.UserGet:input_type -> etcdserverpb.AuthUserGetRequest
-	83,  // 115: etcdserverpb.Auth.UserList:input_type -> etcdserverpb.AuthUserListRequest
-	77,  // 116: etcdserverpb.Auth.UserDelete:input_type -> etcdserverpb.AuthUserDeleteRequest
-	78,  // 117: etcdserverpb.Auth.UserChangePassword:input_type -> etcdserverpb.AuthUserChangePasswordRequest
-	79,  // 118: etcdserverpb.Auth.UserGrantRole:input_type -> etcdserverpb.AuthUserGrantRoleRequest
-	80,  // 119: etcdserverpb.Auth.UserRevokeRole:input_type -> etcdserverpb.AuthUserRevokeRoleRequest
-	81,  // 120: etcdserverpb.Auth.RoleAdd:input_type -> etcdserverpb.AuthRoleAddRequest
-	82,  // 121: etcdserverpb.Auth.RoleGet:input_type -> etcdserverpb.AuthRoleGetRequest
-	84,  // 122: etcdserverpb.Auth.RoleList:input_type -> etcdserverpb.AuthRoleListRequest
-	85,  // 123: etcdserverpb.Auth.RoleDelete:input_type -> etcdserverpb.AuthRoleDeleteRequest
-	86,  // 124: etcdserverpb.Auth.RoleGrantPermission:input_type -> etcdserverpb.AuthRoleGrantPermissionRequest
-	87,  // 125: etcdserverpb.Auth.RoleRevokePermission:input_type -> etcdserverpb.AuthRoleRevokePermissionRequest
-	10,  // 126: etcdserverpb.KV.Range:output_type -> etcdserverpb.RangeResponse
-	105, // 127: etcdserverpb.KV.RangeStream:output_type -> etcdserverpb.RangeStreamResponse
-	12,  // 128: etcdserverpb.KV.Put:output_type -> etcdserverpb.PutResponse
-	14,  // 129: etcdserverpb.KV.DeleteRange:output_type -> etcdserverpb.DeleteRangeResponse
-	19,  // 130: etcdserverpb.KV.Txn:output_type -> etcdserverpb.TxnResponse
-	21,  // 131: etcdserverpb.KV.Compact:output_type -> etcdserverpb.CompactionResponse
-	32,  // 132: etcdserverpb.Watch.Watch:output_type -> etcdserverpb.WatchResponse
-	34,  // 133: etcdserverpb.Lease.LeaseGrant:output_type -> etcdserverpb.LeaseGrantResponse
-	36,  // 134: etcdserverpb.Lease.LeaseRevoke:output_type -> etcdserverpb.LeaseRevokeResponse
-	41,  // 135: etcdserverpb.Lease.LeaseKeepAlive:output_type -> etcdserverpb.LeaseKeepAliveResponse
-	43,  // 136: etcdserverpb.Lease.LeaseTimeToLive:output_type -> etcdserverpb.LeaseTimeToLiveResponse
-	46,  // 137: etcdserverpb.Lease.LeaseLeases:output_type -> etcdserverpb.LeaseLeasesResponse
-	49,  // 138: etcdserverpb.Cluster.MemberAdd:output_type -> etcdserverpb.MemberAddResponse
-	51,  // 139: etcdserverpb.Cluster.MemberRemove:output_type -> etcdserverpb.MemberRemoveResponse
-	53,  // 140: etcdserverpb.Cluster.MemberUpdate:output_type -> etcdserverpb.MemberUpdateResponse
-	55,  // 141: etcdserverpb.Cluster.MemberList:output_type -> etcdserverpb.MemberListResponse
-	57,  // 142: etcdserverpb.Cluster.MemberPromote:output_type -> etcdserverpb.MemberPromoteResponse
-	64,  // 143: etcdserverpb.Maintenance.Alarm:output_type -> etcdserverpb.AlarmResponse
-	69,  // 144: etcdserverpb.Maintenance.Status:output_type -> etcdserverpb.StatusResponse
-	59,  // 145: etcdserverpb.Maintenance.Defragment:output_type -> etcdserverpb.DefragmentResponse
-	25,  // 146: etcdserverpb.Maintenance.Hash:output_type -> etcdserverpb.HashResponse
-	24,  // 147: etcdserverpb.Maintenance.HashKV:output_type -> etcdserverpb.HashKVResponse
-	27,  // 148: etcdserverpb.Maintenance.Snapshot:output_type -> etcdserverpb.SnapshotResponse
-	61,  // 149: etcdserverpb.Maintenance.MoveLeader:output_type -> etcdserverpb.MoveLeaderResponse
-	66,  // 150: etcdserverpb.Maintenance.Downgrade:output_type -> etcdserverpb.DowngradeResponse
-	88,  // 151: etcdserverpb.Auth.AuthEnable:output_type -> etcdserverpb.AuthEnableResponse
-	89,  // 152: etcdserverpb.Auth.AuthDisable:output_type -> etcdserverpb.AuthDisableResponse
-	90,  // 153: etcdserverpb.Auth.AuthStatus:output_type -> etcdserverpb.AuthStatusResponse
-	91,  // 154: etcdserverpb.Auth.Authenticate:output_type -> etcdserverpb.AuthenticateResponse
-	92,  // 155: etcdserverpb.Auth.UserAdd:output_type -> etcdserverpb.AuthUserAddResponse
-	93,  // 156: etcdserverpb.Auth.UserGet:output_type -> etcdserverpb.AuthUserGetResponse
-	101, // 157: etcdserverpb.Auth.UserList:output_type -> etcdserverpb.AuthUserListResponse
-	94,  // 158: etcdserverpb.Auth.UserDelete:output_type -> etcdserverpb.AuthUserDeleteResponse
-	95,  // 159: etcdserverpb.Auth.UserChangePassword:output_type -> etcdserverpb.AuthUserChangePasswordResponse
-	96,  // 160: etcdserverpb.Auth.UserGrantRole:output_type -> etcdserverpb.AuthUserGrantRoleResponse
-	97,  // 161: etcdserverpb.Auth.UserRevokeRole:output_type -> etcdserverpb.AuthUserRevokeRoleResponse
-	98,  // 162: etcdserverpb.Auth.RoleAdd:output_type -> etcdserverpb.AuthRoleAddResponse
-	99,  // 163: etcdserverpb.Auth.RoleGet:output_type -> etcdserverpb.AuthRoleGetResponse
-	100, // 164: etcdserverpb.Auth.RoleList:output_type -> etcdserverpb.AuthRoleListResponse
-	102, // 165: etcdserverpb.Auth.RoleDelete:output_type -> etcdserverpb.AuthRoleDeleteResponse
-	103, // 166: etcdserverpb.Auth.RoleGrantPermission:output_type -> etcdserverpb.AuthRoleGrantPermissionResponse
-	104, // 167: etcdserverpb.Auth.RoleRevokePermission:output_type -> etcdserverpb.AuthRoleRevokePermissionResponse
-	126, // [126:168] is the sub-list for method output_type
-	84,  // [84:126] is the sub-list for method input_type
-	84,  // [84:84] is the sub-list for extension type_name
-	84,  // [84:84] is the sub-list for extension extendee
-	0,   // [0:84] is the sub-list for field type_name
+	10,  // 57: etcdserverpb.AlarmResponse.header:type_name -> etcdserverpb.ResponseHeader
+	65,  // 58: etcdserverpb.AlarmResponse.alarms:type_name -> etcdserverpb.AlarmMember
+	9,   // 59: etcdserverpb.DowngradeRequest.action:type_name -> etcdserverpb.DowngradeRequest.DowngradeAction
+	10,  // 60: etcdserverpb.DowngradeResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 61: etcdserverpb.StatusResponse.header:type_name -> etcdserverpb.ResponseHeader
+	72,  // 62: etcdserverpb.StatusResponse.downgradeInfo:type_name -> etcdserverpb.DowngradeInfo
+	113, // 63: etcdserverpb.AuthUserAddRequest.options:type_name -> authpb.UserAddOptions
+	114, // 64: etcdserverpb.AuthRoleGrantPermissionRequest.perm:type_name -> authpb.Permission
+	10,  // 65: etcdserverpb.AuthEnableResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 66: etcdserverpb.AuthDisableResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 67: etcdserverpb.AuthStatusResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 68: etcdserverpb.AuthenticateResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 69: etcdserverpb.AuthUserAddResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 70: etcdserverpb.AuthUserGetResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 71: etcdserverpb.AuthUserDeleteResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 72: etcdserverpb.AuthUserChangePasswordResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 73: etcdserverpb.AuthUserGrantRoleResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 74: etcdserverpb.AuthUserRevokeRoleResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 75: etcdserverpb.AuthRoleAddResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 76: etcdserverpb.AuthRoleGetResponse.header:type_name -> etcdserverpb.ResponseHeader
+	114, // 77: etcdserverpb.AuthRoleGetResponse.perm:type_name -> authpb.Permission
+	10,  // 78: etcdserverpb.AuthRoleListResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 79: etcdserverpb.AuthUserListResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 80: etcdserverpb.AuthRoleDeleteResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 81: etcdserverpb.AuthRoleGrantPermissionResponse.header:type_name -> etcdserverpb.ResponseHeader
+	10,  // 82: etcdserverpb.AuthRoleRevokePermissionResponse.header:type_name -> etcdserverpb.ResponseHeader
+	12,  // 83: etcdserverpb.RangeStreamResponse.range_response:type_name -> etcdserverpb.RangeResponse
+	1,   // 84: etcdserverpb.CompactionDependency.source:type_name -> etcdserverpb.CompactionDependencySource
+	2,   // 85: etcdserverpb.CompactionDependency.risk:type_name -> etcdserverpb.CompactionRiskLevel
+	10,  // 86: etcdserverpb.CompactionPrecheckResponse.header:type_name -> etcdserverpb.ResponseHeader
+	2,   // 87: etcdserverpb.CompactionPrecheckResponse.max_risk:type_name -> etcdserverpb.CompactionRiskLevel
+	109, // 88: etcdserverpb.CompactionPrecheckResponse.dependencies:type_name -> etcdserverpb.CompactionDependency
+	11,  // 89: etcdserverpb.KV.Range:input_type -> etcdserverpb.RangeRequest
+	11,  // 90: etcdserverpb.KV.RangeStream:input_type -> etcdserverpb.RangeRequest
+	13,  // 91: etcdserverpb.KV.Put:input_type -> etcdserverpb.PutRequest
+	15,  // 92: etcdserverpb.KV.DeleteRange:input_type -> etcdserverpb.DeleteRangeRequest
+	20,  // 93: etcdserverpb.KV.Txn:input_type -> etcdserverpb.TxnRequest
+	22,  // 94: etcdserverpb.KV.Compact:input_type -> etcdserverpb.CompactionRequest
+	30,  // 95: etcdserverpb.Watch.Watch:input_type -> etcdserverpb.WatchRequest
+	35,  // 96: etcdserverpb.Lease.LeaseGrant:input_type -> etcdserverpb.LeaseGrantRequest
+	37,  // 97: etcdserverpb.Lease.LeaseRevoke:input_type -> etcdserverpb.LeaseRevokeRequest
+	42,  // 98: etcdserverpb.Lease.LeaseKeepAlive:input_type -> etcdserverpb.LeaseKeepAliveRequest
+	44,  // 99: etcdserverpb.Lease.LeaseTimeToLive:input_type -> etcdserverpb.LeaseTimeToLiveRequest
+	46,  // 100: etcdserverpb.Lease.LeaseLeases:input_type -> etcdserverpb.LeaseLeasesRequest
+	50,  // 101: etcdserverpb.Cluster.MemberAdd:input_type -> etcdserverpb.MemberAddRequest
+	52,  // 102: etcdserverpb.Cluster.MemberRemove:input_type -> etcdserverpb.MemberRemoveRequest
+	54,  // 103: etcdserverpb.Cluster.MemberUpdate:input_type -> etcdserverpb.MemberUpdateRequest
+	56,  // 104: etcdserverpb.Cluster.MemberList:input_type -> etcdserverpb.MemberListRequest
+	58,  // 105: etcdserverpb.Cluster.MemberPromote:input_type -> etcdserverpb.MemberPromoteRequest
+	64,  // 106: etcdserverpb.Maintenance.Alarm:input_type -> etcdserverpb.AlarmRequest
+	70,  // 107: etcdserverpb.Maintenance.Status:input_type -> etcdserverpb.StatusRequest
+	60,  // 108: etcdserverpb.Maintenance.Defragment:input_type -> etcdserverpb.DefragmentRequest
+	24,  // 109: etcdserverpb.Maintenance.Hash:input_type -> etcdserverpb.HashRequest
+	25,  // 110: etcdserverpb.Maintenance.HashKV:input_type -> etcdserverpb.HashKVRequest
+	108, // 111: etcdserverpb.Maintenance.CompactionPrecheck:input_type -> etcdserverpb.CompactionPrecheckRequest
+	28,  // 112: etcdserverpb.Maintenance.Snapshot:input_type -> etcdserverpb.SnapshotRequest
+	62,  // 113: etcdserverpb.Maintenance.MoveLeader:input_type -> etcdserverpb.MoveLeaderRequest
+	67,  // 114: etcdserverpb.Maintenance.Downgrade:input_type -> etcdserverpb.DowngradeRequest
+	73,  // 115: etcdserverpb.Auth.AuthEnable:input_type -> etcdserverpb.AuthEnableRequest
+	74,  // 116: etcdserverpb.Auth.AuthDisable:input_type -> etcdserverpb.AuthDisableRequest
+	75,  // 117: etcdserverpb.Auth.AuthStatus:input_type -> etcdserverpb.AuthStatusRequest
+	76,  // 118: etcdserverpb.Auth.Authenticate:input_type -> etcdserverpb.AuthenticateRequest
+	77,  // 119: etcdserverpb.Auth.UserAdd:input_type -> etcdserverpb.AuthUserAddRequest
+	78,  // 120: etcdserverpb.Auth.UserGet:input_type -> etcdserverpb.AuthUserGetRequest
+	85,  // 121: etcdserverpb.Auth.UserList:input_type -> etcdserverpb.AuthUserListRequest
+	79,  // 122: etcdserverpb.Auth.UserDelete:input_type -> etcdserverpb.AuthUserDeleteRequest
+	80,  // 123: etcdserverpb.Auth.UserChangePassword:input_type -> etcdserverpb.AuthUserChangePasswordRequest
+	81,  // 124: etcdserverpb.Auth.UserGrantRole:input_type -> etcdserverpb.AuthUserGrantRoleRequest
+	82,  // 125: etcdserverpb.Auth.UserRevokeRole:input_type -> etcdserverpb.AuthUserRevokeRoleRequest
+	83,  // 126: etcdserverpb.Auth.RoleAdd:input_type -> etcdserverpb.AuthRoleAddRequest
+	84,  // 127: etcdserverpb.Auth.RoleGet:input_type -> etcdserverpb.AuthRoleGetRequest
+	86,  // 128: etcdserverpb.Auth.RoleList:input_type -> etcdserverpb.AuthRoleListRequest
+	87,  // 129: etcdserverpb.Auth.RoleDelete:input_type -> etcdserverpb.AuthRoleDeleteRequest
+	88,  // 130: etcdserverpb.Auth.RoleGrantPermission:input_type -> etcdserverpb.AuthRoleGrantPermissionRequest
+	89,  // 131: etcdserverpb.Auth.RoleRevokePermission:input_type -> etcdserverpb.AuthRoleRevokePermissionRequest
+	12,  // 132: etcdserverpb.KV.Range:output_type -> etcdserverpb.RangeResponse
+	107, // 133: etcdserverpb.KV.RangeStream:output_type -> etcdserverpb.RangeStreamResponse
+	14,  // 134: etcdserverpb.KV.Put:output_type -> etcdserverpb.PutResponse
+	16,  // 135: etcdserverpb.KV.DeleteRange:output_type -> etcdserverpb.DeleteRangeResponse
+	21,  // 136: etcdserverpb.KV.Txn:output_type -> etcdserverpb.TxnResponse
+	23,  // 137: etcdserverpb.KV.Compact:output_type -> etcdserverpb.CompactionResponse
+	34,  // 138: etcdserverpb.Watch.Watch:output_type -> etcdserverpb.WatchResponse
+	36,  // 139: etcdserverpb.Lease.LeaseGrant:output_type -> etcdserverpb.LeaseGrantResponse
+	38,  // 140: etcdserverpb.Lease.LeaseRevoke:output_type -> etcdserverpb.LeaseRevokeResponse
+	43,  // 141: etcdserverpb.Lease.LeaseKeepAlive:output_type -> etcdserverpb.LeaseKeepAliveResponse
+	45,  // 142: etcdserverpb.Lease.LeaseTimeToLive:output_type -> etcdserverpb.LeaseTimeToLiveResponse
+	48,  // 143: etcdserverpb.Lease.LeaseLeases:output_type -> etcdserverpb.LeaseLeasesResponse
+	51,  // 144: etcdserverpb.Cluster.MemberAdd:output_type -> etcdserverpb.MemberAddResponse
+	53,  // 145: etcdserverpb.Cluster.MemberRemove:output_type -> etcdserverpb.MemberRemoveResponse
+	55,  // 146: etcdserverpb.Cluster.MemberUpdate:output_type -> etcdserverpb.MemberUpdateResponse
+	57,  // 147: etcdserverpb.Cluster.MemberList:output_type -> etcdserverpb.MemberListResponse
+	59,  // 148: etcdserverpb.Cluster.MemberPromote:output_type -> etcdserverpb.MemberPromoteResponse
+	66,  // 149: etcdserverpb.Maintenance.Alarm:output_type -> etcdserverpb.AlarmResponse
+	71,  // 150: etcdserverpb.Maintenance.Status:output_type -> etcdserverpb.StatusResponse
+	61,  // 151: etcdserverpb.Maintenance.Defragment:output_type -> etcdserverpb.DefragmentResponse
+	27,  // 152: etcdserverpb.Maintenance.Hash:output_type -> etcdserverpb.HashResponse
+	26,  // 153: etcdserverpb.Maintenance.HashKV:output_type -> etcdserverpb.HashKVResponse
+	110, // 154: etcdserverpb.Maintenance.CompactionPrecheck:output_type -> etcdserverpb.CompactionPrecheckResponse
+	29,  // 155: etcdserverpb.Maintenance.Snapshot:output_type -> etcdserverpb.SnapshotResponse
+	63,  // 156: etcdserverpb.Maintenance.MoveLeader:output_type -> etcdserverpb.MoveLeaderResponse
+	68,  // 157: etcdserverpb.Maintenance.Downgrade:output_type -> etcdserverpb.DowngradeResponse
+	90,  // 158: etcdserverpb.Auth.AuthEnable:output_type -> etcdserverpb.AuthEnableResponse
+	91,  // 159: etcdserverpb.Auth.AuthDisable:output_type -> etcdserverpb.AuthDisableResponse
+	92,  // 160: etcdserverpb.Auth.AuthStatus:output_type -> etcdserverpb.AuthStatusResponse
+	93,  // 161: etcdserverpb.Auth.Authenticate:output_type -> etcdserverpb.AuthenticateResponse
+	94,  // 162: etcdserverpb.Auth.UserAdd:output_type -> etcdserverpb.AuthUserAddResponse
+	95,  // 163: etcdserverpb.Auth.UserGet:output_type -> etcdserverpb.AuthUserGetResponse
+	103, // 164: etcdserverpb.Auth.UserList:output_type -> etcdserverpb.AuthUserListResponse
+	96,  // 165: etcdserverpb.Auth.UserDelete:output_type -> etcdserverpb.AuthUserDeleteResponse
+	97,  // 166: etcdserverpb.Auth.UserChangePassword:output_type -> etcdserverpb.AuthUserChangePasswordResponse
+	98,  // 167: etcdserverpb.Auth.UserGrantRole:output_type -> etcdserverpb.AuthUserGrantRoleResponse
+	99,  // 168: etcdserverpb.Auth.UserRevokeRole:output_type -> etcdserverpb.AuthUserRevokeRoleResponse
+	100, // 169: etcdserverpb.Auth.RoleAdd:output_type -> etcdserverpb.AuthRoleAddResponse
+	101, // 170: etcdserverpb.Auth.RoleGet:output_type -> etcdserverpb.AuthRoleGetResponse
+	102, // 171: etcdserverpb.Auth.RoleList:output_type -> etcdserverpb.AuthRoleListResponse
+	104, // 172: etcdserverpb.Auth.RoleDelete:output_type -> etcdserverpb.AuthRoleDeleteResponse
+	105, // 173: etcdserverpb.Auth.RoleGrantPermission:output_type -> etcdserverpb.AuthRoleGrantPermissionResponse
+	106, // 174: etcdserverpb.Auth.RoleRevokePermission:output_type -> etcdserverpb.AuthRoleRevokePermissionResponse
+	132, // [132:175] is the sub-list for method output_type
+	89,  // [89:132] is the sub-list for method input_type
+	89,  // [89:89] is the sub-list for extension type_name
+	89,  // [89:89] is the sub-list for extension extendee
+	0,   // [0:89] is the sub-list for field type_name
 }
 
 func init() { file_rpc_proto_init() }
@@ -6936,8 +7352,8 @@ func file_rpc_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_rpc_proto_rawDesc), len(file_rpc_proto_rawDesc)),
-			NumEnums:      8,
-			NumMessages:   98,
+			NumEnums:      10,
+			NumMessages:   101,
 			NumExtensions: 0,
 			NumServices:   6,
 		},

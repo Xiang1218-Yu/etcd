@@ -20,6 +20,7 @@ import (
 	errorspkg "errors"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"go.uber.org/zap"
@@ -52,6 +53,10 @@ type Read struct {
 	// notifier is used to notify the read routine that it can process the request
 	// when there is no error
 	notifier *notifier
+	// pendingLinearizableReads counts clients currently blocked in
+	// LinearizableReadNotify waiting for read-index acknowledgement.
+	// It is used by the read-only compaction precheck.
+	pendingLinearizableReads atomic.Int64
 }
 
 type server interface {
@@ -72,6 +77,9 @@ type raftInterface interface {
 }
 
 func (r *Read) LinearizableReadNotify(ctx context.Context) error {
+	r.pendingLinearizableReads.Add(1)
+	defer r.pendingLinearizableReads.Add(-1)
+
 	r.mux.RLock()
 	nc := r.notifier
 	r.mux.RUnlock()
@@ -91,6 +99,12 @@ func (r *Read) LinearizableReadNotify(ctx context.Context) error {
 	case <-r.server.Done():
 		return errors.ErrStopped
 	}
+}
+
+// PendingLinearizableReadCount returns the number of clients currently
+// waiting for a linearizable read acknowledgement.
+func (r *Read) PendingLinearizableReadCount() int64 {
+	return r.pendingLinearizableReads.Load()
 }
 
 func (r *Read) LinearizableReadLoop() {

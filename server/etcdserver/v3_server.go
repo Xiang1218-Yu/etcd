@@ -431,6 +431,13 @@ func (s *EtcdServer) Compact(ctx context.Context, r *pb.CompactionRequest) (*pb.
 	return resp, nil
 }
 
+// PendingLinearizableReadCount returns the number of clients currently
+// waiting for a linearizable read acknowledgement. It is used by the
+// read-only compaction impact precheck.
+func (s *EtcdServer) PendingLinearizableReadCount() int64 {
+	return s.read.PendingLinearizableReadCount()
+}
+
 func (s *EtcdServer) LeaseGrant(ctx context.Context, r *pb.LeaseGrantRequest) (*pb.LeaseGrantResponse, error) {
 	// no id given? choose one
 	for r.ID == int64(lease.NoLease) {

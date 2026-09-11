@@ -18,11 +18,14 @@ import (
 	"context"
 	"crypto/sha256"
 	errorspkg "errors"
+	"fmt"
 	"io"
 	"time"
 
 	"github.com/dustin/go-humanize"
 	"go.uber.org/zap"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	pb "go.etcd.io/etcd/api/v3/etcdserverpb"
 	"go.etcd.io/etcd/api/v3/v3rpc/rpctypes"
@@ -74,9 +77,16 @@ type ConfigGetter interface {
 	Config() config.ServerConfig
 }
 
+// LinearizableReadInspector provides the number of clients currently waiting
+// for a linearizable read acknowledgement.
+type LinearizableReadInspector interface {
+	PendingLinearizableReadCount() int64
+}
+
 type maintenanceServer struct {
 	lg     *zap.Logger
 	rg     apply.RaftStatusGetter
+	kg     KVGetter
 	hasher mvcc.HashStorage
 	bg     BackendGetter
 	defrag Defrager
@@ -88,6 +98,8 @@ type maintenanceServer struct {
 	vs     serverversion.Server
 	cg     ConfigGetter
 
+	lri LinearizableReadInspector
+
 	healthNotifier notifier
 
 	// we want compile errors if new methods are added
@@ -98,6 +110,7 @@ func NewMaintenanceServer(s *etcdserver.EtcdServer, healthNotifier notifier) pb.
 	srv := &maintenanceServer{
 		lg:             s.Cfg.Logger,
 		rg:             s,
+		kg:             s,
 		hasher:         s.KV().HashStorage(),
 		bg:             s,
 		defrag:         s,
@@ -109,6 +122,7 @@ func NewMaintenanceServer(s *etcdserver.EtcdServer, healthNotifier notifier) pb.
 		vs:             etcdserver.NewServerVersionAdapter(s),
 		healthNotifier: healthNotifier,
 		cg:             s,
+		lri:            s,
 	}
 	if srv.lg == nil {
 		srv.lg = zap.NewNop()
@@ -246,6 +260,89 @@ func (ms *maintenanceServer) HashKV(ctx context.Context, r *pb.HashKVRequest) (*
 	return resp, nil
 }
 
+// compactionPrecheckStore is implemented by the real mvcc watchable store.
+type compactionPrecheckStore interface {
+	CompactionPrecheck(plannedRev int64) (*mvcc.CompactionPrecheckReport, error)
+}
+
+func (ms *maintenanceServer) CompactionPrecheck(ctx context.Context, r *pb.CompactionPrecheckRequest) (*pb.CompactionPrecheckResponse, error) {
+	store, ok := ms.kg.KV().(compactionPrecheckStore)
+	if !ok {
+		return nil, status.New(codes.Unimplemented, "compaction precheck is not supported by the local storage").Err()
+	}
+
+	report, err := store.CompactionPrecheck(r.GetRevision())
+	if err != nil {
+		return nil, togRPCError(err)
+	}
+
+	if ms.lri != nil {
+		if n := ms.lri.PendingLinearizableReadCount(); n > 0 {
+			report.AddDependency(mvcc.CompactionDependency{
+				Source:   mvcc.CompactionDepLinearizableRead,
+				Risk:     mvcc.CompactionRiskLow,
+				Revision: report.CurrentRevision,
+				Detail: fmt.Sprintf("%d client(s) waiting for linearizable read acknowledgement; they will observe the current revision and are not affected by compacting older history",
+					n),
+			})
+			report.SortDependencies()
+		}
+	}
+
+	resp := &pb.CompactionPrecheckResponse{
+		Header:            &pb.ResponseHeader{},
+		CurrentRevision:   report.CurrentRevision,
+		CompactedRevision: report.CompactedRevision,
+		PlannedRevision:   report.PlannedRevision,
+		SafeRevision:      report.SafeRevision,
+		MaxRisk:           compactionRiskToPB(report.MaxRisk),
+		Dependencies:      make([]*pb.CompactionDependency, 0, len(report.Dependencies)),
+	}
+	for i := range report.Dependencies {
+		d := report.Dependencies[i]
+		resp.Dependencies = append(resp.Dependencies, &pb.CompactionDependency{
+			Source:   compactionDependencySourceToPB(d.Source),
+			Risk:     compactionRiskToPB(d.Risk),
+			Revision: d.Revision,
+			WatchId:  d.WatchID,
+			Key:      d.Key,
+			RangeEnd: d.RangeEnd,
+			Blocked:  d.Blocked,
+			Detail:   d.Detail,
+		})
+	}
+	ms.hdr.fill(resp.Header)
+	return resp, nil
+}
+
+func compactionDependencySourceToPB(source mvcc.CompactionDependencySource) pb.CompactionDependencySource {
+	switch source {
+	case mvcc.CompactionDepWatch:
+		return pb.CompactionDependencySource_COMPACTION_DEPENDENCY_WATCH
+	case mvcc.CompactionDepTxnRead:
+		return pb.CompactionDependencySource_COMPACTION_DEPENDENCY_TXN_READ
+	case mvcc.CompactionDepLinearizableRead:
+		return pb.CompactionDependencySource_COMPACTION_DEPENDENCY_LINEARIZABLE_READ
+	default:
+		return pb.CompactionDependencySource_COMPACTION_DEPENDENCY_UNKNOWN
+	}
+}
+
+func compactionRiskToPB(risk mvcc.CompactionRiskLevel) pb.CompactionRiskLevel {
+	switch risk {
+	case mvcc.CompactionRiskNone:
+		return pb.CompactionRiskLevel_COMPACTION_RISK_NONE
+	case mvcc.CompactionRiskLow:
+		return pb.CompactionRiskLevel_COMPACTION_RISK_LOW
+	case mvcc.CompactionRiskMedium:
+		return pb.CompactionRiskLevel_COMPACTION_RISK_MEDIUM
+	case mvcc.CompactionRiskHigh:
+		return pb.CompactionRiskLevel_COMPACTION_RISK_HIGH
+	default:
+		return pb.CompactionRiskLevel_COMPACTION_RISK_UNKNOWN
+	}
+}
+
 func (ms *maintenanceServer) Alarm(ctx context.Context, ar *pb.AlarmRequest) (*pb.AlarmResponse, error) {
 	resp, err := ms.a.Alarm(ctx, ar)
 	if err != nil {
@@ -350,6 +447,13 @@ func (ams *authMaintenanceServer) HashKV(ctx context.Context, r *pb.HashKVReques
 		return nil, togRPCError(err)
 	}
 	return ams.maintenanceServer.HashKV(ctx, r)
+}
+
+func (ams *authMaintenanceServer) CompactionPrecheck(ctx context.Context, r *pb.CompactionPrecheckRequest) (*pb.CompactionPrecheckResponse, error) {
+	if err := ams.isPermitted(ctx); err != nil {
+		return nil, togRPCError(err)
+	}
+	return ams.maintenanceServer.CompactionPrecheck(ctx, r)
 }
 
 func (ams *authMaintenanceServer) Alarm(ctx context.Context, ar *pb.AlarmRequest) (*pb.AlarmResponse, error) {

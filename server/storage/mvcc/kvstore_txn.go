@@ -51,7 +51,8 @@ func (s *store) Read(mode ReadTxMode, trace *traceutil.Trace) TxnRead {
 	// For write/write-read transactions, we use the shared buffer
 	// rather than duplicating transaction read buffer to avoid transaction overhead.
 	var tx backend.ReadTx
-	if mode == ConcurrentReadTxMode {
+	concurrent := mode == ConcurrentReadTxMode
+	if concurrent {
 		tx = s.b.ConcurrentReadTx()
 	} else {
 		tx = s.b.ReadTx()
@@ -60,7 +61,10 @@ func (s *store) Read(mode ReadTxMode, trace *traceutil.Trace) TxnRead {
 	tx.RLock() // RLock is no-op. concurrentReadTx does not need to be locked after it is created.
 	firstRev, rev := s.compactMainRev, s.currentRev
 	s.revMu.RUnlock()
-	return newMetricsTxnRead(&storeTxnRead{storeTxnCommon{s, tx, firstRev, rev, trace}, tx})
+	tr := &storeTxnRead{storeTxnCommon{s, tx, firstRev, rev, trace}, tx}
+	// Track the open read transaction for the read-only compaction precheck.
+	s.trackReadTxn(tr, readTxnInfo{rev: rev, concurrent: concurrent})
+	return newMetricsTxnRead(tr)
 }
 
 func (tr *storeTxnCommon) FirstRev() int64 { return tr.firstRev }
@@ -159,6 +163,7 @@ func sliceCapWithLimit[S any](limit int, s []S) int {
 }
 
 func (tr *storeTxnRead) End() {
+	tr.s.untrackReadTxn(tr)
 	tr.tx.RUnlock() // RUnlock signals the end of concurrentReadTx.
 	tr.s.mu.RUnlock()
 }

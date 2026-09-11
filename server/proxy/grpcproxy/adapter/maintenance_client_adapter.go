@@ -48,6 +48,10 @@ func (s *mts2mtc) HashKV(ctx context.Context, r *pb.HashKVRequest, opts ...grpc.
 	return s.mts.HashKV(ctx, r)
 }
 
+func (s *mts2mtc) CompactionPrecheck(ctx context.Context, r *pb.CompactionPrecheckRequest, opts ...grpc.CallOption) (*pb.CompactionPrecheckResponse, error) {
+	return s.mts.CompactionPrecheck(ctx, r)
+}
+
 func (s *mts2mtc) MoveLeader(ctx context.Context, r *pb.MoveLeaderRequest, opts ...grpc.CallOption) (*pb.MoveLeaderResponse, error) {
 	return s.mts.MoveLeader(ctx, r)
 }
