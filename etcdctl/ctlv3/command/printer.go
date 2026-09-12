@@ -49,6 +49,7 @@ type printer interface {
 	EndpointHealth([]epHealth)
 	EndpointStatus([]epStatus)
 	EndpointHashKV([]epHashKV)
+	ClusterHealthSnapshot(*clusterHealthSnapshot)
 	MoveLeader(leader, target uint64, r *v3.MoveLeaderResponse)
 
 	DowngradeValidate(r *v3.DowngradeResponse)
@@ -176,6 +177,7 @@ func newPrinterUnsupported(n string) printer {
 func (p *printerUnsupported) EndpointHealth([]epHealth) { p.p(nil) }
 func (p *printerUnsupported) EndpointStatus([]epStatus) { p.p(nil) }
 func (p *printerUnsupported) EndpointHashKV([]epHashKV) { p.p(nil) }
+func (p *printerUnsupported) ClusterHealthSnapshot(*clusterHealthSnapshot) { p.p(nil) }
 
 func (p *printerUnsupported) MoveLeader(leader, target uint64, r *v3.MoveLeaderResponse) { p.p(nil) }
 func (p *printerUnsupported) DowngradeValidate(r *v3.DowngradeResponse)                  { p.p(nil) }
@@ -261,4 +263,156 @@ func makeEndpointHashKVTable(hashList []epHashKV) (hdr []string, rows [][]string
 		})
 	}
 	return hdr, rows
+}
+
+func makeClusterSnapshotTable(snap *clusterHealthSnapshot) (hdr []string, rows [][]string) {
+	hdr = []string{
+		"endpoint", "available", "healthy", "latency", "revision", "member ID",
+		"is leader", "is learner", "version", "db size", "in use", "raft term",
+		"raft index", "raft applied", "applied lag", "alarms", "reason",
+	}
+	for _, ep := range snap.Endpoints {
+		row := []string{
+			ep.Endpoint,
+			fmt.Sprint(ep.Available),
+			snapshotHealthyCell(ep),
+			snapshotLatencyCell(ep),
+			snapshotRevisionCell(ep),
+			snapshotMemberIDCell(ep),
+			snapshotIsLeaderCell(ep),
+			snapshotIsLearnerCell(ep),
+			snapshotVersionCell(ep),
+			snapshotDbSizeCell(ep),
+			snapshotDbInUseCell(ep),
+			snapshotRaftTermCell(ep),
+			snapshotRaftIndexCell(ep),
+			snapshotRaftAppliedCell(ep),
+			snapshotRaftLagCell(ep),
+			snapshotAlarmsCell(ep),
+			snapshotReasonCell(ep),
+		}
+		rows = append(rows, row)
+	}
+	return hdr, rows
+}
+
+func snapshotHealthyCell(ep *endpointSnapshot) string {
+	if ep.Health == nil {
+		return "n/a"
+	}
+	return fmt.Sprint(ep.Health.Healthy)
+}
+
+func snapshotLatencyCell(ep *endpointSnapshot) string {
+	if ep.Health == nil {
+		return "n/a"
+	}
+	return ep.Health.Took
+}
+
+func snapshotRevisionCell(ep *endpointSnapshot) string {
+	if ep.Status == nil || ep.Status.Error != "" {
+		return "n/a"
+	}
+	return fmt.Sprint(ep.Status.Revision)
+}
+
+func snapshotMemberIDCell(ep *endpointSnapshot) string {
+	if ep.Status == nil || ep.Status.Error != "" {
+		return "n/a"
+	}
+	return ep.Status.MemberID
+}
+
+func snapshotIsLeaderCell(ep *endpointSnapshot) string {
+	if ep.Status == nil || ep.Status.Error != "" {
+		return "n/a"
+	}
+	return fmt.Sprint(ep.Status.IsLeader)
+}
+
+func snapshotIsLearnerCell(ep *endpointSnapshot) string {
+	if ep.Status == nil || ep.Status.Error != "" {
+		return "n/a"
+	}
+	return fmt.Sprint(ep.Status.IsLearner)
+}
+
+func snapshotVersionCell(ep *endpointSnapshot) string {
+	if ep.Status == nil || ep.Status.Error != "" {
+		return "n/a"
+	}
+	return ep.Status.Version
+}
+
+func snapshotDbSizeCell(ep *endpointSnapshot) string {
+	if ep.Status == nil || ep.Status.Error != "" {
+		return "n/a"
+	}
+	return humanize.Bytes(uint64(ep.Status.DbSize))
+}
+
+func snapshotDbInUseCell(ep *endpointSnapshot) string {
+	if ep.Status == nil || ep.Status.Error != "" {
+		return "n/a"
+	}
+	return humanize.Bytes(uint64(ep.Status.DbSizeInUse))
+}
+
+func snapshotRaftTermCell(ep *endpointSnapshot) string {
+	if ep.Status == nil || ep.Status.Error != "" {
+		return "n/a"
+	}
+	return fmt.Sprint(ep.Status.RaftTerm)
+}
+
+func snapshotRaftIndexCell(ep *endpointSnapshot) string {
+	if ep.Status == nil || ep.Status.Error != "" {
+		return "n/a"
+	}
+	return fmt.Sprint(ep.Status.RaftIndex)
+}
+
+func snapshotRaftAppliedCell(ep *endpointSnapshot) string {
+	if ep.Status == nil || ep.Status.Error != "" {
+		return "n/a"
+	}
+	return fmt.Sprint(ep.Status.RaftAppliedIdx)
+}
+
+func snapshotRaftLagCell(ep *endpointSnapshot) string {
+	if ep.Status == nil || ep.Status.Error != "" {
+		return "n/a"
+	}
+	return fmt.Sprint(ep.Status.RaftAppliedLag)
+}
+
+func snapshotAlarmsCell(ep *endpointSnapshot) string {
+	if ep.Alarms == nil {
+		return "n/a"
+	}
+	if ep.Alarms.Error != "" {
+		return "error: " + ep.Alarms.Error
+	}
+	if len(ep.Alarms.Alarms) == 0 {
+		return "none"
+	}
+	var alarms []string
+	for _, a := range ep.Alarms.Alarms {
+		alarms = append(alarms, a.MemberID+":"+a.Type)
+	}
+	return strings.Join(alarms, ",")
+}
+
+func snapshotReasonCell(ep *endpointSnapshot) string {
+	if ep.Reason != "" {
+		return ep.Reason
+	}
+	if ep.Status != nil && len(ep.Status.Errors) > 0 {
+		return strings.Join(ep.Status.Errors, ", ")
+	}
+	if ep.Health != nil && ep.Health.Error != "" {
+		return ep.Health.Error
+	}
+	return ""
 }

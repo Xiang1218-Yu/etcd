@@ -851,6 +851,46 @@ Get the status for all endpoints in the cluster associated with the default endp
 +------------------------+------------------+---------------+-----------------+---------+----------------+-----------+------------+-----------+------------+--------------------+--------+
 ```
 
+### ENDPOINT SNAPSHOT
+
+ENDPOINT SNAPSHOT concurrently collects a read-only cluster health snapshot from every endpoint: the leader,
+each member's raft term/index/applied index (with applied-index lag), database size, active alarms and endpoint
+latency. Each collected item carries its sampling revision, sampling time and, when it cannot be fetched, the
+unavailability reason. Endpoints are sorted and the output is stable, so snapshots are directly comparable.
+The command is strictly read-only; it never changes cluster state.
+
+#### Output
+
+##### Simple format
+
+Prints a human-readable cluster summary (cluster ID, elected leader, availability/health/alarm counts) followed by
+a labeled section per endpoint.
+
+##### JSON format
+
+Prints one JSON object with the cluster summary and a sorted `endpoints` array. Supported with `--write-out=json`.
+
+##### Table format
+
+Prints one comparable row per endpoint with `--write-out=table`.
+
+The snapshot exits non-zero only when none of the endpoints are available; partial failures are reported in the
+snapshot itself.
+
+#### Examples
+
+Collect a snapshot of the default endpoints:
+
+```bash
+./etcdctl endpoint snapshot
+```
+
+Collect a snapshot of the whole cluster as JSON:
+
+```bash
+./etcdctl endpoint --cluster snapshot -w json
+```
+
 ### ENDPOINT HASHKV
 
 ENDPOINT HASHKV fetches the hash of the key-value store of an endpoint.

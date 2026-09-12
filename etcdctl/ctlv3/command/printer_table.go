@@ -68,3 +68,14 @@ func (tp *tablePrinter) EndpointHashKV(r []epHashKV) {
 	}
 	table.Render()
 }
+
+func (tp *tablePrinter) ClusterHealthSnapshot(r *clusterHealthSnapshot) {
+	hdr, rows := makeClusterSnapshotTable(r)
+	cfgBuilder := tablewriter.NewConfigBuilder().WithRowAlignment(tw.AlignRight)
+	table := tablewriter.NewTable(os.Stdout, tablewriter.WithConfig(cfgBuilder.Build()))
+	table.Header(hdr)
+	for _, row := range rows {
+		table.Append(row)
+	}
+	table.Render()
+}

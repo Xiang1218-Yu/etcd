@@ -18,6 +18,9 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
+
+	"github.com/dustin/go-humanize"
 
 	"go.etcd.io/etcd/api/v3/authpb"
 	pb "go.etcd.io/etcd/api/v3/etcdserverpb"
@@ -181,6 +184,92 @@ func (s *simplePrinter) EndpointHashKV(hashList []epHashKV) {
 	for _, row := range rows {
 		fmt.Println(strings.Join(row, ", "))
 	}
+}
+
+func (s *simplePrinter) ClusterHealthSnapshot(snap *clusterHealthSnapshot) {
+	fmt.Println("Cluster health snapshot:")
+	fmt.Printf("  started at: %s\n", snap.StartedAt.Format(time.RFC3339Nano))
+	fmt.Printf("  finished at: %s\n", snap.FinishedAt.Format(time.RFC3339Nano))
+	fmt.Printf("  cluster ID: %s\n", snapshotDisplayValue(snap.ClusterID))
+	fmt.Printf("  leader: %s\n", snapshotDisplayValue(snap.Summary.LeaderID))
+	fmt.Printf("  endpoints: %d total, %d available, %d unavailable, %d healthy, %d unhealthy, %d alarms\n",
+		snap.Summary.TotalEndpoints,
+		snap.Summary.Available,
+		snap.Summary.Unavailable,
+		snap.Summary.Healthy,
+		snap.Summary.Unhealthy,
+		snap.Summary.AlarmCount)
+
+	for _, ep := range snap.Endpoints {
+		fmt.Printf("\nEndpoint %s\n", ep.Endpoint)
+		fmt.Printf("  available: %v\n", ep.Available)
+		if !ep.Available && ep.Status == nil {
+			fmt.Printf("  reason: %s\n", ep.Reason)
+			continue
+		}
+		if ep.Reason != "" {
+			fmt.Printf("  reason: %s\n", ep.Reason)
+		}
+
+		if st := ep.Status; st != nil {
+			fmt.Println("  status:")
+			printSnapshotProbe("    ", st.snapshotProbe)
+			if st.Error == "" {
+				fmt.Printf("    member ID: %s\n", st.MemberID)
+				fmt.Printf("    leader: %s\n", snapshotDisplayValue(st.Leader))
+				fmt.Printf("    is leader: %v, is learner: %v\n", st.IsLeader, st.IsLearner)
+				fmt.Printf("    version: %s, storage version: %s\n",
+					snapshotDisplayValue(st.Version), snapshotDisplayValue(st.StorageVersion))
+				fmt.Printf("    db size: %s, in use: %s, quota: %s\n",
+					humanize.Bytes(uint64(st.DbSize)),
+					humanize.Bytes(uint64(st.DbSizeInUse)),
+					humanize.Bytes(uint64(st.DbSizeQuota)))
+				fmt.Printf("    raft term: %d, index: %d, applied: %d, applied lag: %d\n",
+					st.RaftTerm, st.RaftIndex, st.RaftAppliedIdx, st.RaftAppliedLag)
+				if len(st.Errors) > 0 {
+					fmt.Printf("    endpoint errors: %s\n", strings.Join(st.Errors, ", "))
+				}
+			}
+		}
+
+		if h := ep.Health; h != nil {
+			fmt.Println("  endpoint latency:")
+			printSnapshotProbe("    ", h.snapshotProbe)
+			fmt.Printf("    healthy: %v\n", h.Healthy)
+		}
+
+		if a := ep.Alarms; a != nil {
+			fmt.Println("  alarms:")
+			printSnapshotProbe("    ", a.snapshotProbe)
+			if a.Error == "" {
+				if len(a.Alarms) == 0 {
+					fmt.Println("    alarms: none")
+				} else {
+					for _, alarm := range a.Alarms {
+						fmt.Printf("    alarm: member=%s type=%s\n", alarm.MemberID, alarm.Type)
+					}
+				}
+			}
+		}
+	}
+}
+
+// printSnapshotProbe prints the sampling metadata shared by every collected
+// item: sampling time, revision, latency and unavailability reason.
+func printSnapshotProbe(indent string, p snapshotProbe) {
+	fmt.Printf("%ssampled at: %s\n", indent, p.SampledAt.Format(time.RFC3339Nano))
+	fmt.Printf("%srevision: %d\n", indent, p.Revision)
+	fmt.Printf("%stook: %s\n", indent, snapshotDisplayValue(p.Took))
+	if p.Error != "" {
+		fmt.Printf("%serror: %s\n", indent, p.Error)
+	}
+}
+
+func snapshotDisplayValue(v string) string {
+	if v == "" {
+		return "unknown"
+	}
+	return v
 }
 
 func (s *simplePrinter) MoveLeader(leader, target uint64, r *v3.MoveLeaderResponse) {
